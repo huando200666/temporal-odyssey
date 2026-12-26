@@ -334,6 +334,8 @@
   function installGasOverrides() {
     if (!hasGas()) return;
 
+    window.getCurrentUsername = getUsername;
+
     window.handleLogin = async function () {
       var u = document.getElementById('login-user');
       var p = document.getElementById('login-pass');
@@ -405,6 +407,7 @@
     };
 
     window.checkAuth = async function () {
+      if (window.temporalGuest && temporalGuest.isActive()) return temporalGuest.checkAuth();
       var authScreen = document.querySelector('.auth-screen') || document.getElementById('s-auth');
       var navInfo = document.getElementById('user-info-nav');
       var navUser = document.getElementById('nav-username');

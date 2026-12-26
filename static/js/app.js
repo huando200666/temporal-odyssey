@@ -3268,6 +3268,7 @@ function adminClearAllData() {
 }
 
 function checkAuth() {
+  if (window.temporalGuest && temporalGuest.isActive()) return temporalGuest.checkAuth();
   const users = getStoredUsers();
   let currentUser = getCurrentUsername();
   const authScreen = getAuthScreen();
