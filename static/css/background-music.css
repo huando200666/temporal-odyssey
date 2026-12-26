@@ -1,0 +1,28 @@
+#music-toggle {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 2147483002;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid #c39b48;
+  border-radius: 999px;
+  background: #142b32ee;
+  color: #faf6eb;
+  font: 600 12px 'Be Vietnam Pro', system-ui, sans-serif;
+  box-shadow: 0 4px 16px #0003;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#music-toggle svg { width: 19px; height: 19px; color: #f4d88a; }
+#music-toggle .music-muted { display: none; }
+#music-toggle[aria-pressed="false"] .music-muted { display: block; }
+#music-toggle[aria-pressed="false"] .music-waves { display: none; }
+#music-toggle:focus-visible { outline: 3px solid #f4d88a; outline-offset: 3px; }
+@media (max-width: 768px) {
+  #music-toggle { right: max(10px, env(safe-area-inset-right)); bottom: calc(var(--mobile-bottomnav-h, 72px) + env(safe-area-inset-bottom, 0px) + 12px); padding: 9px 11px; }
+  body:has(#s-auth.active) #music-toggle { bottom: max(12px, env(safe-area-inset-bottom)); }
+}

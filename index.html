@@ -56,7 +56,8 @@
 <link rel="stylesheet" href="./static/css/layout.css">
 <link rel="stylesheet" href="./static/css/auth.css">
 <link rel="stylesheet" href="./static/css/components.css">
-<link rel="stylesheet" href="./static/css/icons.css?v=icons-1">
+<link rel="stylesheet" href="./static/css/icons.css?v=brand-music-1">
+<link rel="stylesheet" href="./static/css/background-music.css?v=music-1">
 <link rel="stylesheet" href="./static/css/chatbot.css?v=chatbot-size-2">
 <link rel="stylesheet" href="./static/css/responsive.css?v=responsive2">
 <link rel="stylesheet" href="./static/redesign.css?v=responsive1">
@@ -288,7 +289,7 @@
   <div class="auth-stage">
     <div class="auth-brand">
       <div class="auth-emblem-wrap">
-        <img src="./static/assets/images/icons/auth-emblem.webp" alt="Biá»ƒu trÆ°ng Temporal Odyssey" class="auth-emblem">
+        <img src="./static/assets/images/icons/icon-2.jpg?v=icon2-1" alt="Biá»ƒu trÆ°ng Temporal Odyssey" class="auth-emblem">
       </div>
       <h1 class="auth-logo-text">
         <span>Temporal</span>
@@ -535,7 +536,7 @@
 
   <nav class="topnav">
     <div class="tnbrand" data-custom-brand="1">
-      <img src="./static/assets/images/icons/auth-emblem.webp" alt="" class="tnbrand-emblem">
+      <img src="./static/assets/images/icons/icon-2.jpg?v=icon2-1" alt="" class="tnbrand-emblem">
       <span>TEMPORAL ODYSSEY</span>
     </div>
     <div class="tnlinks">
@@ -1357,7 +1358,7 @@
     </div>
     <div class="landing-lockup">
       <div class="landing-emblem-wrap">
-        <img src="./static/assets/images/icons/auth-emblem.webp" alt="Bi&#7875;u tr&#432;ng Temporal Odyssey" class="landing-emblem">
+        <img src="./static/assets/images/icons/icon-2.jpg?v=icon2-1" alt="Bi&#7875;u tr&#432;ng Temporal Odyssey" class="landing-emblem">
       </div>
       <h1 class="htitle fu1">
         <span class="title-line1">TEMPORAL</span>
@@ -1720,12 +1721,18 @@
 <script defer src="./static-pages.js?v=guest-1"></script>
 <script defer src="./static/js/app.js?v=guest-1"></script>
 <script defer src="./static/api-layer.js?v=guest-1"></script>
-<script defer src="./static/cleanup.js?v=landing-compact-2"></script>
+<audio id="background-music" src="./static/assets/audio/lost-memories-of-vietnam.mp3" loop preload="none"></audio>
+<button type="button" id="music-toggle" aria-label="Tắt nhạc nền" aria-pressed="true" title="Tắt nhạc nền">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 5-6 4H2v6h3l6 4Z"/><path class="music-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="music-muted" d="m16 9 6 6m0-6-6 6"/></svg>
+  <span>Nhạc: Bật</span>
+</button>
+<script defer src="./static/cleanup.js?v=brand-music-1"></script>
 <script defer src="./static/js/catselect-polish.js?v=cattext-1"></script>
 <script defer src="./static/js/auth-ui.js?v=auth-v1"></script>
 <script defer src="./static/js/landing-fx.js?v=landing-v1"></script>
 <script defer src="./static/js/journey-map.js?v=journey-v1"></script>
 <script defer src="./static/js/guest-mode.js?v=guest-1"></script>
+<script defer src="./static/js/background-music.js?v=music-1"></script>
 </body>
 </html>
 
