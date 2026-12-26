@@ -179,6 +179,10 @@
     opacity:0.65 !important;
     z-index:19 !important; /* below bottom nav z-index:20 */
   }
+  #chatbot-btn .asset-icon{
+    width:28px !important;
+    height:28px !important;
+  }
   #chatbot-btn:hover,#chatbot-btn:active{opacity:1 !important;}
   #chatbot-btn svg,#chatbot-btn img,#chatbot-btn span{
     font-size:16px !important;
