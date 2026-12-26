@@ -121,6 +121,7 @@
 
   function setIconText(selector, text, className) {
     document.querySelectorAll(selector).forEach(function (el) {
+      if (el.dataset && el.dataset.customBrand === '1') return;
       var img = syncIconImg(el.querySelector(':scope > img.asset-icon'), className || 'brand-icon') || iconImg(className || 'brand-icon');
       el.textContent = '';
       el.appendChild(img);
@@ -241,8 +242,13 @@
     if (langOpts[1]) langOpts[1].textContent = 'English';
     if (langOpts[2]) langOpts[2].textContent = '中文';
     setText('.hsub', 'Cuộc Hành Trình Xuyên Thời Gian');
-    setText('.hdesc', 'Mỗi con đường có cách chơi, độ khó và phần thưởng riêng.');
-    setText('.intro-trigger', 'Giới thiệu trò chơi');
+    var hdescEl = document.querySelector('#s-landing .hdesc');
+    if (hdescEl && !hdescEl.dataset.keepText) {
+      hdescEl.textContent = 'Khám phá lịch sử Việt Nam qua từng thời đại.';
+    }
+    document.querySelectorAll('.intro-trigger').forEach(function (btn) {
+      if (!btn.dataset.keepMarkup) btn.textContent = 'Giới thiệu trò chơi';
+    });
     setText('.intro-popup-title', 'Temporal Odyssey là gì?');
     document.querySelectorAll('.intro-popup p').forEach(function (p, i) {
       if (i === 0) p.innerHTML = 'Ứng dụng học lịch sử Việt Nam qua <strong>trò chơi tương tác</strong>. Chọn một trong ba hành trình:';
@@ -252,7 +258,9 @@
     if (introItems[0]) introItems[0].innerHTML = '<strong>Huyền Thoại</strong> - kể chuyện chọn nhánh, phù hợp người mới';
     if (introItems[1]) introItems[1].innerHTML = '<strong>Chiến Trận</strong> - quiz tốc độ có đếm giờ';
     if (introItems[2]) introItems[2].innerHTML = '<strong>Triều Đại</strong> - sắp xếp timeline lịch sử';
-    setText('.btn-main[onclick*="catselect"]', 'BẮT ĐẦU HÀNH TRÌNH');
+    document.querySelectorAll('.btn-main[onclick*="catselect"]').forEach(function (btn) {
+      if (!btn.dataset.keepMarkup) btn.textContent = 'BẮT ĐẦU HÀNH TRÌNH';
+    });
     setText('.journal-tab#journal-tab-history', 'Nhật Ký');
     setText('.journal-tab#journal-tab-rank', 'Xếp Hạng');
     setText('#s-journal .mapbar-title', 'Nhật Ký & Xếp Hạng');
