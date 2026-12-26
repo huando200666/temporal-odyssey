@@ -1,0 +1,1128 @@
+/* ════════════════════════════════════════════════════════════════
+   Temporal Odyssey — Global Bright Heritage Theme
+   Upgrades #s-journal, #s-pay, #s-payment, #s-admin, .bnav,
+   #quiz-overlay, #chatbot-modal, #chatbot-btn, #search-modal, #vmodal
+   to a luminous parchment + emerald + antique gold aesthetic.
+   Loaded LAST in index.html.
+   ════════════════════════════════════════════════════════════════ */
+
+:root {
+  --h-bg: #f3ead0;
+  --h-emerald: #064d36;
+  --h-emerald-2: #0f7654;
+  --h-emerald-soft: rgba(6, 77, 54, 0.08);
+  --h-emerald-border: rgba(6, 77, 54, 0.22);
+  --h-gold: #c9983c;
+  --h-gold-strong: #8f6517;
+  --h-gold-soft: rgba(201, 152, 60, 0.16);
+  --h-ink: #1e2d24;
+  --h-muted: #5e533d;
+  --h-paper: rgba(255, 252, 245, 0.96);
+  --h-paper-alt: #fbf4e2;
+  --h-line: rgba(198, 154, 72, 0.36);
+  --h-shadow: 0 14px 36px rgba(42, 46, 22, 0.11);
+}
+
+/* Clean warm antique scrollbars */
+#s-journal, #s-pay, #s-payment, #s-event, #s-admin,
+.journal-wrap, .pay-scroll-body, .payment-body,
+.quiz-box, .chatbot-messages {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(198, 150, 58, 0.55) rgba(246, 237, 212, 0.55);
+}
+#s-journal::-webkit-scrollbar, #s-pay::-webkit-scrollbar, #s-event::-webkit-scrollbar,
+.journal-wrap::-webkit-scrollbar, .pay-scroll-body::-webkit-scrollbar, .quiz-box::-webkit-scrollbar {
+  width: 8px;
+}
+#s-journal::-webkit-scrollbar-track, #s-pay::-webkit-scrollbar-track, #s-event::-webkit-scrollbar-track,
+.journal-wrap::-webkit-scrollbar-track, .pay-scroll-body::-webkit-scrollbar-track, .quiz-box::-webkit-scrollbar-track {
+  background: rgba(246, 237, 212, 0.6);
+}
+#s-journal::-webkit-scrollbar-thumb, #s-pay::-webkit-scrollbar-thumb, #s-event::-webkit-scrollbar-thumb,
+.journal-wrap::-webkit-scrollbar-thumb, .pay-scroll-body::-webkit-scrollbar-thumb, .quiz-box::-webkit-scrollbar-thumb {
+  background: rgba(198, 150, 58, 0.55);
+  border-radius: 999px;
+  border: 2px solid rgba(246, 237, 212, 0.6);
+}
+
+/* ═══════════════════════════════════════════════
+   SHARED BRIGHT TOP BAR (Journal / Pay / Payment / Admin)
+   ═══════════════════════════════════════════════ */
+#s-journal .mapbar,
+#s-pay .mapbar,
+#s-payment .mapbar,
+#s-admin .mapbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 18 !important;
+  min-height: 60px !important;
+  padding: 10px 22px !important;
+  background: rgba(253, 248, 235, 0.92) !important;
+  border-bottom: 1.5px solid rgba(198, 150, 58, 0.45) !important;
+  box-shadow: 0 6px 20px rgba(48, 42, 20, 0.08) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
+#s-journal .mapbar-left,
+#s-pay .mapbar-left,
+#s-payment .mapbar-left,
+#s-admin .mapbar-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+#s-journal .back-btn,
+#s-pay .back-btn,
+#s-payment .back-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(198, 150, 58, 0.58) !important;
+  background: rgba(255, 253, 246, 0.96) !important;
+  color: var(--h-emerald) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 8px rgba(40, 36, 18, 0.10) !important;
+  transition: transform 0.18s, background 0.18s, color 0.18s !important;
+}
+#s-journal .back-btn:hover,
+#s-pay .back-btn:hover,
+#s-payment .back-btn:hover {
+  background: var(--h-emerald) !important;
+  border-color: var(--h-emerald) !important;
+  color: #fff6dc !important;
+}
+#s-journal .back-btn::after,
+#s-pay .back-btn::after,
+#s-payment .back-btn::after {
+  color: inherit !important;
+}
+
+#s-journal .mapbar-title,
+#s-pay .mapbar-title,
+#s-payment .mapbar-title,
+#s-admin .mapbar-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(17px, 2vw, 21px) !important;
+  color: var(--h-emerald) !important;
+  letter-spacing: 0.01em !important;
+  text-shadow: none !important;
+}
+
+#s-journal .stat-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+#s-journal .chip {
+  background: var(--h-gold-soft) !important;
+  border: 1px solid rgba(198, 150, 58, 0.55) !important;
+  color: var(--h-emerald) !important;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  padding: 6px 13px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 6px rgba(68, 52, 20, 0.08) !important;
+}
+
+/* ═══════════════════════════════════════════════
+   SHARED BRIGHT BACKDROP FOR JOURNAL / PAY / PAYMENT / ADMIN
+   ═══════════════════════════════════════════════ */
+#s-journal,
+#s-pay,
+#s-payment,
+#s-admin {
+  background:
+    linear-gradient(180deg, rgba(251, 245, 228, 0.78) 0%, rgba(246, 237, 212, 0.84) 58%, rgba(232, 224, 198, 0.88) 100%),
+    url('../assets/images/backgrounds/auth-desktop.webp') center center / cover fixed no-repeat !important;
+  background-color: var(--h-bg) !important;
+  color: var(--h-ink) !important;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif !important;
+}
+
+/* ═══════════════════════════════════════════════
+   #s-journal — NHẬT KÝ & XẾP HẠNG
+   ═══════════════════════════════════════════════ */
+#s-journal .journal-wrap {
+  padding: 26px 24px calc(env(safe-area-inset-bottom, 0px) + 108px) !important;
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+}
+
+#s-journal .journal-hero {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  margin-bottom: 22px !important;
+}
+
+#s-journal .journal-card {
+  position: relative;
+  border-radius: 20px !important;
+  padding: 20px 22px !important;
+  background: linear-gradient(180deg, rgba(255, 253, 247, 0.98) 0%, rgba(248, 240, 217, 0.95) 100%) !important;
+  border: 1.5px solid rgba(198, 152, 64, 0.45) !important;
+  box-shadow: var(--h-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+#s-journal .journal-hero .journal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, transparent, #c9983c, transparent);
+}
+
+#s-journal .journal-kicker {
+  color: var(--h-gold-strong) !important;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  margin-bottom: 8px !important;
+}
+
+#s-journal .journal-big {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: var(--h-emerald) !important;
+  font-size: clamp(26px, 2.8vw, 34px) !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+}
+
+#s-journal .journal-sub {
+  color: var(--h-muted) !important;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  margin-top: 8px !important;
+}
+
+/* Pill Tabs */
+#s-journal .journal-tabs {
+  display: inline-flex !important;
+  gap: 8px !important;
+  padding: 5px !important;
+  margin: 0 0 20px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 252, 245, 0.88) !important;
+  border: 1.5px solid rgba(198, 152, 64, 0.42) !important;
+  box-shadow: 0 6px 18px rgba(48, 42, 20, 0.08) !important;
+}
+
+#s-journal .journal-tab {
+  border: none !important;
+  background: transparent !important;
+  color: var(--h-muted) !important;
+  border-radius: 999px !important;
+  padding: 9px 22px !important;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s !important;
+}
+
+#s-journal .journal-tab:hover {
+  color: var(--h-emerald) !important;
+  background: var(--h-emerald-soft) !important;
+}
+
+#s-journal .journal-tab.active {
+  background: linear-gradient(180deg, var(--h-emerald-2) 0%, var(--h-emerald) 100%) !important;
+  color: #fff6dc !important;
+  box-shadow: 0 4px 12px rgba(6, 77, 54, 0.25) !important;
+}
+
+#s-journal .journal-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr) !important;
+  gap: 20px !important;
+  align-items: start !important;
+}
+
+/* History & Leaderboard Items */
+#s-journal .journal-item,
+#s-journal .leaderboard-item {
+  position: relative;
+  border-radius: 16px !important;
+  padding: 16px 18px 16px 20px !important;
+  background: rgba(255, 253, 248, 0.96) !important;
+  border: 1.5px solid rgba(198, 154, 72, 0.38) !important;
+  border-left: 4px solid var(--h-gold) !important;
+  box-shadow: 0 6px 18px rgba(56, 46, 20, 0.08) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+#s-journal .journal-item:hover,
+#s-journal .leaderboard-item:hover {
+  transform: translateY(-1.5px);
+  border-color: var(--h-emerald) !important;
+  box-shadow: 0 12px 26px rgba(6, 77, 54, 0.12) !important;
+}
+
+#s-journal .journal-item-title,
+#s-journal .leaderboard-name {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: var(--h-emerald) !important;
+  font-size: 16.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+}
+
+#s-journal .journal-item-meta,
+#s-journal .leaderboard-meta {
+  color: var(--h-muted) !important;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-size: 13px !important;
+  margin-top: 4px !important;
+}
+
+#s-journal .journal-item-xp,
+#s-journal .leaderboard-score {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--h-gold-soft);
+  border: 1px solid rgba(198, 150, 58, 0.45);
+  color: var(--h-gold-strong) !important;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  white-space: nowrap;
+}
+
+/* Nested 2x2 metric tiles inside Tổng quan */
+#s-journal #journal-stats-summary {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 12px !important;
+}
+
+#s-journal #journal-stats-summary .journal-card {
+  padding: 14px 12px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #fcf6e7 0%, #f5ebd1 100%) !important;
+  border: 1px solid rgba(198, 152, 64, 0.35) !important;
+  box-shadow: none !important;
+  text-align: center !important;
+}
+
+#s-journal #journal-stats-summary .journal-kicker {
+  font-size: 10px !important;
+  letter-spacing: 0.1em !important;
+  margin-bottom: 4px !important;
+}
+
+#s-journal #journal-stats-summary .journal-big {
+  font-size: 26px !important;
+}
+
+#s-journal .journal-side-note {
+  margin-top: 14px !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  background: var(--h-emerald-soft) !important;
+  border: 1px solid var(--h-emerald-border) !important;
+  color: var(--h-emerald) !important;
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+}
+
+#s-journal .journal-empty,
+#s-journal .leaderboard-empty {
+  background: rgba(255, 253, 248, 0.9) !important;
+  border: 1.5px dashed rgba(198, 150, 58, 0.45) !important;
+  color: var(--h-muted) !important;
+  font-size: 14px !important;
+}
+
+#s-journal .leaderboard-rank {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(180deg, #f9e6a8 0%, #d4a13c 100%) !important;
+  border: 1.5px solid #a87a20 !important;
+  color: #3f2b06 !important;
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 3px 8px rgba(158, 113, 29, 0.25) !important;
+}
+
+/* ═══════════════════════════════════════════════
+   #s-pay — NÂNG CẤP HÀNH TRÌNH
+   ═══════════════════════════════════════════════ */
+#s-pay .pay-scroll-body {
+  padding: 28px 22px calc(env(safe-area-inset-bottom, 0px) + 108px) !important;
+  max-width: 960px !important;
+}
+
+/* Fix overlapping PRO badge inside .pw-icon */
+#s-pay .pw-icon {
+  position: relative !important;
+  width: 72px !important;
+  height: 72px !important;
+  margin: 0 auto 14px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 30% 25%, #fffdf6 0%, #f5e2ae 65%, #dab158 100%) !important;
+  border: 2.5px solid #c9983c !important;
+  box-shadow: 0 10px 24px rgba(128, 92, 24, 0.22), inset 0 0 0 3px rgba(6, 77, 54, 0.14) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 0 !important;
+}
+#s-pay .pw-icon .asset-icon {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+}
+#s-pay .pw-icon::after {
+  content: 'PRO' !important;
+  position: absolute !important;
+  bottom: -8px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, var(--h-emerald-2) 0%, var(--h-emerald) 100%) !important;
+  border: 1.5px solid #e7be62 !important;
+  color: #fff6dc !important;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+  line-height: 1.2 !important;
+}
+
+#s-pay .pw-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: clamp(28px, 3.8vw, 38px) !important;
+  font-weight: 900 !important;
+  color: var(--h-emerald) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--h-emerald) !important;
+  margin-bottom: 8px !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+#s-pay .pw-desc {
+  color: #36382c !important;
+  font-size: 15px !important;
+  max-width: 480px !important;
+  margin-bottom: 24px !important;
+}
+
+#s-pay .pw-desc strong {
+  color: var(--h-emerald) !important;
+}
+
+/* XP Redeem Box */
+#s-pay .xp-redeem-box {
+  max-width: 720px !important;
+  padding: 24px 24px 20px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, rgba(255, 253, 247, 0.98) 0%, rgba(248, 239, 214, 0.96) 100%) !important;
+  border: 2px solid #cfa349 !important;
+  box-shadow: var(--h-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+#s-pay .xp-redeem-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  color: var(--h-emerald) !important;
+  margin-bottom: 16px !important;
+}
+
+#s-pay .xp-redeem-row {
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+}
+
+#s-pay .xp-redeem-opt {
+  background: #ffffff !important;
+  border: 1.5px solid #d9c496 !important;
+  border-radius: 16px !important;
+  padding: 18px 12px 15px !important;
+  box-shadow: 0 4px 12px rgba(68, 52, 20, 0.06) !important;
+  transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s !important;
+}
+
+#s-pay .xp-redeem-opt:hover {
+  transform: translateY(-2px);
+  border-color: var(--h-emerald) !important;
+  box-shadow: 0 10px 22px rgba(6, 77, 54, 0.12) !important;
+}
+
+#s-pay .xp-redeem-opt.featured {
+  background: linear-gradient(180deg, #f1faf4 0%, #fcf4dc 100%) !important;
+  border: 2px solid var(--h-emerald) !important;
+  box-shadow: 0 8px 20px rgba(6, 77, 54, 0.12) !important;
+}
+
+#s-pay .xp-cost {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 22px !important;
+  font-weight: 900 !important;
+  color: var(--h-emerald) !important;
+}
+
+#s-pay .xp-reward {
+  color: var(--h-muted) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+#s-pay .xp-badge {
+  top: -10px !important;
+  right: 50% !important;
+  transform: translateX(50%) !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  background: linear-gradient(180deg, #e5be62 0%, #bd8b2b 100%) !important;
+  color: #2d1f05 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 8px rgba(133, 96, 26, 0.25) !important;
+  white-space: nowrap;
+}
+
+#s-pay .xp-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--h-emerald-soft);
+  border: 1px solid var(--h-emerald-border);
+  color: var(--h-emerald) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+#s-pay .pw-divider {
+  color: var(--h-gold-strong) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+  margin: 10px 0 18px !important;
+}
+
+/* Pricing Plans */
+#s-pay .plans {
+  max-width: 720px !important;
+  gap: 18px !important;
+}
+
+#s-pay .plan {
+  border-radius: 22px !important;
+  padding: 26px 24px 22px !important;
+  background: rgba(255, 253, 247, 0.97) !important;
+  border: 1.5px solid #d5bc89 !important;
+  box-shadow: var(--h-shadow) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+#s-pay .plan:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 18px 40px rgba(32, 48, 28, 0.16) !important;
+}
+
+#s-pay .plan.feat {
+  background: linear-gradient(180deg, #fffdf6 0%, #f1f8f3 58%, #f8efd4 100%) !important;
+  border: 2.5px solid var(--h-emerald) !important;
+  box-shadow: 0 18px 42px rgba(6, 77, 54, 0.16), inset 0 0 0 1px rgba(201, 152, 60, 0.35) !important;
+}
+
+#s-pay .plan-ribbon {
+  background: linear-gradient(180deg, #e5be62 0%, #be8c2a 100%) !important;
+  color: #2f1f04 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  padding: 4px 12px !important;
+  border-radius: 0 0 10px 10px !important;
+  box-shadow: 0 3px 10px rgba(133, 96, 26, 0.25) !important;
+}
+
+#s-pay .plan-name {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 21px !important;
+  font-weight: 900 !important;
+  color: var(--h-emerald) !important;
+  margin-bottom: 8px !important;
+}
+
+#s-pay .plan-price {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 28px !important;
+  font-weight: 900 !important;
+  color: var(--h-gold-strong) !important;
+}
+
+#s-pay .plan-price em {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-size: 13px !important;
+  color: var(--h-muted) !important;
+}
+
+#s-pay .plan-feats {
+  margin-top: 14px !important;
+  padding-top: 14px !important;
+  border-top: 1px dashed rgba(198, 152, 64, 0.4) !important;
+  font-size: 13.5px !important;
+  color: #26342a !important;
+  line-height: 2 !important;
+}
+
+#s-pay .plan-feats span[style*="color:#4a3030"] {
+  color: #8a7b66 !important;
+  text-decoration: line-through;
+}
+
+#s-pay .fy {
+  color: #0e7c4d !important;
+  font-weight: 800 !important;
+}
+
+#s-pay .fn {
+  color: #b85648 !important;
+  font-weight: 700 !important;
+}
+
+/* ═══════════════════════════════════════════════
+   #s-payment — CHECKOUT DEMO (bright heritage)
+   ═══════════════════════════════════════════════ */
+#s-payment .payment-body {
+  padding: 26px 20px calc(env(safe-area-inset-bottom, 0px) + 96px) !important;
+}
+
+#s-payment .pay-hero-name {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: var(--h-emerald) !important;
+  font-size: 26px !important;
+}
+
+#s-payment .pay-hero-price {
+  color: var(--h-gold-strong) !important;
+  font-weight: 800 !important;
+}
+
+#s-payment .pay-form-card,
+#s-payment .pay-success {
+  background: linear-gradient(180deg, rgba(255, 253, 247, 0.98) 0%, rgba(248, 240, 217, 0.96) 100%) !important;
+  border: 2px solid #cfa349 !important;
+  border-radius: 22px !important;
+  box-shadow: var(--h-shadow) !important;
+  color: var(--h-ink) !important;
+}
+
+#s-payment .pay-section-title,
+#s-payment .pay-success-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: var(--h-emerald) !important;
+}
+
+#s-payment .pay-label {
+  color: #354236 !important;
+  font-weight: 700 !important;
+}
+
+#s-payment .pay-input {
+  background: #ffffff !important;
+  border: 1.5px solid #cbb07a !important;
+  color: var(--h-ink) !important;
+  border-radius: 12px !important;
+}
+
+#s-payment .pay-input:focus {
+  border-color: var(--h-emerald) !important;
+  box-shadow: 0 0 0 3px rgba(6, 77, 54, 0.12) !important;
+}
+
+#s-payment .pay-demo-note {
+  background: var(--h-gold-soft) !important;
+  border: 1px dashed rgba(162, 121, 44, 0.5) !important;
+  color: #5c4314 !important;
+}
+
+#s-payment .pay-confirm-btn,
+#s-payment .pay-start-btn {
+  border-radius: 999px !important;
+  border: 2px solid #d4a644 !important;
+  background: linear-gradient(180deg, var(--h-emerald-2) 0%, var(--h-emerald) 100%) !important;
+  color: #fff6dc !important;
+  box-shadow: 0 8px 20px rgba(6, 56, 38, 0.24) !important;
+}
+
+#s-payment .pay-secure,
+#s-payment .pay-success-sub {
+  color: var(--h-muted) !important;
+}
+
+/* ═══════════════════════════════════════════════
+   #s-admin — BRIGHT HERITAGE ADMIN
+   ═══════════════════════════════════════════════ */
+#s-admin #admin-user-list {
+  background: rgba(255, 253, 247, 0.96) !important;
+  border: 1.5px solid #cfa349 !important;
+  border-radius: 18px !important;
+  color: var(--h-ink) !important;
+  box-shadow: var(--h-shadow) !important;
+}
+#s-admin h2 {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: var(--h-emerald) !important;
+}
+
+/* ═══════════════════════════════════════════════
+   GLOBAL BOTTOM NAV (.bnav) — Bright Frosted Ivory
+   ═══════════════════════════════════════════════ */
+.bnav {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 25 !important;
+  min-height: 68px !important;
+  background: rgba(253, 248, 235, 0.95) !important;
+  border-top: 1.5px solid rgba(198, 150, 58, 0.45) !important;
+  box-shadow: 0 -8px 26px rgba(48, 42, 20, 0.12) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 14px max(env(safe-area-inset-bottom, 0px), 8px) !important;
+}
+
+.bni {
+  flex: 1 !important;
+  max-width: 144px !important;
+  min-height: 52px !important;
+  padding: 6px 12px !important;
+  border-radius: 16px !important;
+  color: var(--h-muted) !important;
+  background: transparent !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease !important;
+}
+
+.bni:hover {
+  background: var(--h-emerald-soft) !important;
+  color: var(--h-emerald) !important;
+}
+
+.bni.on {
+  background: linear-gradient(180deg, rgba(6, 77, 54, 0.12) 0%, rgba(201, 152, 60, 0.16) 100%) !important;
+  border: 1px solid rgba(198, 150, 58, 0.42) !important;
+  color: var(--h-emerald) !important;
+}
+
+/* Remove old glowing bar that overlapped icons/labels */
+.bni.on::before,
+.bni.on::after {
+  content: none !important;
+  display: none !important;
+}
+
+.bni-ic {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(180deg, #fcf4df 0%, #efdeb5 100%) !important;
+  border: 1px solid rgba(198, 150, 58, 0.55) !important;
+  box-shadow: 0 2px 6px rgba(56, 46, 20, 0.10) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.bni.on .bni-ic {
+  border-color: var(--h-emerald) !important;
+  box-shadow: 0 3px 10px rgba(6, 77, 54, 0.18) !important;
+  filter: none !important;
+}
+
+.bni-ic .asset-icon {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.bni-lb {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  color: inherit !important;
+  line-height: 1.1 !important;
+}
+
+/* ═══════════════════════════════════════════════
+   CHATBOT FLOAT & MODAL — Bright Heritage
+   ═══════════════════════════════════════════════ */
+#chatbot-btn {
+  background: linear-gradient(180deg, var(--h-emerald-2) 0%, var(--h-emerald) 100%) !important;
+  border: 2.5px solid #d4a644 !important;
+  box-shadow: 0 8px 24px rgba(6, 56, 38, 0.30) !important;
+  animation: none !important;
+}
+#chatbot-btn:hover {
+  transform: scale(1.06) !important;
+}
+#chatbot-btn span {
+  color: #fff6dc !important;
+}
+
+.chatbot-modal {
+  background: linear-gradient(180deg, #fffdf7 0%, #f6ecd2 100%) !important;
+  border: 2px solid #cfa349 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 50px rgba(24, 38, 22, 0.28) !important;
+  color: var(--h-ink) !important;
+}
+
+.chatbot-header {
+  background: linear-gradient(180deg, var(--h-emerald-2) 0%, var(--h-emerald) 100%) !important;
+  border-bottom: 1.5px solid #d4a644 !important;
+}
+
+.chatbot-title {
+  color: #fff6dc !important;
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 16px !important;
+}
+
+.chatbot-close {
+  color: #fff6dc !important;
+}
+
+.chat-msg.bot .chat-bubble {
+  background: #ffffff !important;
+  border: 1px solid rgba(198, 152, 64, 0.42) !important;
+  color: var(--h-ink) !important;
+  box-shadow: 0 2px 8px rgba(56, 46, 20, 0.06);
+}
+
+.chat-msg.user .chat-bubble {
+  background: linear-gradient(180deg, #0d6f4f 0%, #064d36 100%) !important;
+  border: 1px solid #064d36 !important;
+  color: #fff8e6 !important;
+}
+
+.chat-dot {
+  background: var(--h-gold) !important;
+}
+
+.chatbot-input-row {
+  background: rgba(255, 252, 245, 0.96) !important;
+  border-top: 1px solid rgba(198, 152, 64, 0.35) !important;
+}
+
+.chatbot-input {
+  background: #ffffff !important;
+  border: 1.5px solid #d3bc8b !important;
+  color: var(--h-ink) !important;
+}
+
+.chatbot-input::placeholder {
+  color: #847458 !important;
+}
+
+.chatbot-send {
+  background: linear-gradient(180deg, var(--h-emerald-2) 0%, var(--h-emerald) 100%) !important;
+  color: #fff6dc !important;
+  border: 1.5px solid #d4a644 !important;
+}
+
+/* ═══════════════════════════════════════════════
+   QUIZ OVERLAY — Bright Heritage
+   ═══════════════════════════════════════════════ */
+.quiz-overlay {
+  background: rgba(24, 34, 24, 0.56) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+.quiz-box {
+  background: linear-gradient(180deg, #fffdf7 0%, #f7eed5 100%) !important;
+  border: 2px solid #cfa349 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 26px 64px rgba(18, 28, 18, 0.32) !important;
+  color: var(--h-ink) !important;
+}
+
+.quiz-header {
+  background: rgba(255, 252, 245, 0.95) !important;
+  border-bottom: 1.5px solid rgba(198, 152, 64, 0.38) !important;
+}
+
+.quiz-header h3,
+#quiz-title {
+  color: var(--h-emerald) !important;
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+.quiz-close {
+  background: #fcf4df !important;
+  border: 1px solid rgba(198, 152, 64, 0.5) !important;
+  color: var(--h-emerald) !important;
+  border-radius: 50% !important;
+}
+
+.quiz-progress-dot {
+  background: rgba(198, 152, 64, 0.25) !important;
+}
+.quiz-progress-dot.done,
+.quiz-progress-dot.current {
+  background: var(--h-gold) !important;
+}
+.quiz-progress-label {
+  color: var(--h-muted) !important;
+}
+
+.quiz-q {
+  border-bottom-color: rgba(198, 152, 64, 0.24) !important;
+}
+.quiz-q-num {
+  color: var(--h-gold-strong) !important;
+}
+.quiz-q-text {
+  color: #1c2c22 !important;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+}
+.quiz-q-diff.easy { background: #e6f6ed !important; border-color: #7cc99c !important; color: #0e6238 !important; }
+.quiz-q-diff.medium { background: #fdf3d7 !important; border-color: #d9b259 !important; color: #7e5912 !important; }
+.quiz-q-diff.hard { background: #fdeceb !important; border-color: #d9827b !important; color: #8c261f !important; }
+
+.quiz-opt {
+  background: #ffffff !important;
+  border: 1.5px solid #d7c296 !important;
+  color: #203026 !important;
+  border-radius: 14px !important;
+}
+.quiz-opt:hover {
+  background: #f2f9f4 !important;
+  border-color: var(--h-emerald) !important;
+}
+.quiz-opt-letter {
+  background: #fbf1d4 !important;
+  border: 1px solid rgba(198, 150, 58, 0.55) !important;
+  color: var(--h-gold-strong) !important;
+}
+.quiz-opt.selected, .quiz-opt.is-selected {
+  background: #edf7f1 !important;
+  border-color: var(--h-emerald) !important;
+  color: var(--h-emerald) !important;
+}
+.quiz-opt.selected .quiz-opt-letter, .quiz-opt.is-selected .quiz-opt-letter {
+  background: var(--h-emerald) !important;
+  border-color: var(--h-emerald) !important;
+  color: #fff6dc !important;
+}
+.quiz-opt.is-correct, .quiz-opt.correct {
+  background: #e5f6ec !important;
+  border-color: #1d8a55 !important;
+  color: #0b4a2b !important;
+}
+.quiz-opt.is-incorrect, .quiz-opt.wrong {
+  background: #fdeceb !important;
+  border-color: #c8423a !important;
+  color: #82201b !important;
+}
+.quiz-option-state {
+  color: var(--h-muted) !important;
+}
+
+.quiz-footer {
+  background: rgba(255, 252, 245, 0.96) !important;
+  border-top: 1.5px solid rgba(198, 152, 64, 0.34) !important;
+}
+.quiz-footer-count {
+  color: var(--h-muted) !important;
+}
+.quiz-submit,
+.quiz-result-btn.primary {
+  border-radius: 999px !important;
+  border: 2px solid #d4a644 !important;
+  background: linear-gradient(180deg, var(--h-emerald-2) 0%, var(--h-emerald) 100%) !important;
+  color: #fff6dc !important;
+}
+.quiz-result-btn.secondary {
+  border-radius: 999px !important;
+  background: #fffdf7 !important;
+  border: 1.5px solid #c9983c !important;
+  color: var(--h-emerald) !important;
+}
+.quiz-result-title.pass { color: #0e6f40 !important; }
+.quiz-result-title.fail { color: #a12c22 !important; }
+.quiz-result-score { color: var(--h-emerald) !important; }
+.quiz-result-msg { color: var(--h-muted) !important; }
+.quiz-feedback {
+  background: #fcf7ea !important;
+  border: 1px solid rgba(198, 152, 64, 0.38) !important;
+  color: var(--h-ink) !important;
+}
+.quiz-loading {
+  color: var(--h-muted) !important;
+}
+
+/* ═══════════════════════════════════════════════
+   SEARCH MODAL & VIDEO MODAL — Bright Heritage
+   ═══════════════════════════════════════════════ */
+.search-screen {
+  background: rgba(24, 34, 24, 0.56) !important;
+  backdrop-filter: blur(6px) !important;
+}
+.search-card {
+  background: linear-gradient(180deg, #fffdf7 0%, #f6ecd2 100%) !important;
+  border: 2px solid #cfa349 !important;
+  color: var(--h-ink) !important;
+}
+.search-title, .search-result-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: var(--h-emerald) !important;
+}
+.search-subtitle, .search-result-summary {
+  color: var(--h-muted) !important;
+}
+.search-input {
+  background: #ffffff !important;
+  border: 1.5px solid #cbb07a !important;
+  color: var(--h-ink) !important;
+}
+.search-btn {
+  background: linear-gradient(180deg, var(--h-emerald-2) 0%, var(--h-emerald) 100%) !important;
+  border: 1.5px solid #d4a644 !important;
+  color: #fff6dc !important;
+}
+.search-close, .search-more-btn, .search-source-link, .search-related-item {
+  background: #fffdf7 !important;
+  border: 1px solid rgba(198, 152, 64, 0.45) !important;
+  color: var(--h-emerald) !important;
+}
+.search-result-card {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(198, 152, 64, 0.4) !important;
+}
+.search-result-badge {
+  background: var(--h-gold-soft) !important;
+  color: var(--h-gold-strong) !important;
+}
+
+#vmodal {
+  background: rgba(18, 28, 18, 0.72) !important;
+  backdrop-filter: blur(6px) !important;
+}
+.vmod {
+  background: linear-gradient(180deg, #fffdf7 0%, #f6ecd2 100%) !important;
+  border: 2px solid #cfa349 !important;
+  border-radius: 20px !important;
+  max-width: 680px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36) !important;
+}
+.vmod-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: var(--h-emerald) !important;
+  font-size: 20px !important;
+}
+.vmod-x {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  background: #fcf4df !important;
+  border: 1px solid rgba(198, 152, 64, 0.55) !important;
+  color: var(--h-emerald) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+}
+.vmod-note {
+  color: var(--h-muted) !important;
+  font-size: 12.5px !important;
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE (Mobile & Tablet)
+   ═══════════════════════════════════════════════ */
+@media (max-width: 899px) {
+  #s-journal, #s-pay, #s-payment, #s-admin {
+    background:
+      linear-gradient(180deg, rgba(251, 245, 228, 0.80) 0%, rgba(246, 237, 212, 0.86) 58%, rgba(232, 224, 198, 0.90) 100%),
+      url('../assets/images/backgrounds/auth-mobile.webp') center top / cover fixed no-repeat !important;
+    background-color: var(--h-bg) !important;
+  }
+
+  #s-journal .journal-wrap {
+    padding: 16px 14px calc(env(safe-area-inset-bottom, 0px) + 100px) !important;
+  }
+
+  #s-journal .journal-hero {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  #s-journal .journal-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  #s-pay .pay-scroll-body {
+    padding: 20px 14px calc(env(safe-area-inset-bottom, 0px) + 100px) !important;
+  }
+
+  #s-pay .xp-redeem-box {
+    padding: 18px 14px 16px !important;
+  }
+
+  #s-pay .xp-redeem-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .bni {
+    padding: 5px 8px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  #s-journal .mapbar,
+  #s-pay .mapbar,
+  #s-payment .mapbar {
+    padding: 10px 14px !important;
+  }
+
+  #s-journal .chip {
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+  }
+
+  #s-pay .plans {
+    flex-direction: column !important;
+  }
+}
