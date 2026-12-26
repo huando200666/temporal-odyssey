@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temporal Odyssey — Hành Trình Xuyên Lịch Sử Việt Nam</title>
+<meta name="description" content="Temporal Odyssey — Game học lịch sử Việt Nam qua trải nghiệm tương tác. Khám phá truyền thuyết, chiến trận và triều đại qua quiz, sự kiện và AI chatbot.">
+<link rel="canonical" href="https://huando200666.github.io/temporal-odyssey/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Temporal Odyssey — Hành Trình Xuyên Lịch Sử Việt Nam">
+<meta property="og:description" content="Game học lịch sử Việt Nam qua trải nghiệm tương tác. Khám phá truyền thuyết, chiến trận và triều đại.">
+<meta property="og:url" content="https://huando200666.github.io/temporal-odyssey/">
+<meta property="og:image" content="https://huando200666.github.io/temporal-odyssey/assets/images/icons/icon-2.jpg">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Temporal Odyssey">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Temporal Odyssey — Hành Trình Xuyên Lịch Sử Việt Nam">
+<meta name="twitter:description" content="Game học lịch sử Việt Nam qua trải nghiệm tương tác.">
+<meta name="twitter:image" content="https://huando200666.github.io/temporal-odyssey/assets/images/icons/icon-2.jpg">
+<link rel="icon" href="./assets/images/icons/icon-2.jpg?v=icon2-1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<!--
+  CSS LOAD ORDER (later files win on equal specificity)
+  ─────────────────────────────────────────────────────
+  1.  base.css            global tokens, body, screen, toast
+  2.  landing.css         /, /landing
+  3.  map.css             /map/:cat   (incl. reward-section overrides)
+  4.  journal.css         /journal, leaderboard
+  5.  event.css           /event/:id
+  6.  quiz.css            quiz overlay
+  7.  payment.css         /pay, /payment
+  8.  layout.css          shared topnav, side menu, bottom nav
+  9.  auth.css            /auth
+  10. components.css      shared widgets
+  11. icons.css           .asset-icon family (moved from cleanup.js)
+  12. chatbot.css         chatbot button/modal final layout
+  13. responsive.css      media queries
+  14. redesign.css        "Professional Redesign Override" (project-wide)
+  15. catselect-bg.css    /catselect background + topnav tweak
+  16. ui-fixes.css        FINAL override layer (lots of !important)
+  17. mobile.css          MOBILE-ONLY layer (all rules inside @media max-width:768px)
+  Runtime: cleanup.js no longer injects CSS (since cleanup refactor).
+-->
+<link rel="stylesheet" href="./css/base.css">
+<link rel="stylesheet" href="./css/landing.css?v=mediafont1">
+<link rel="stylesheet" href="./css/map.css">
+<link rel="stylesheet" href="./css/journal.css">
+<link rel="stylesheet" href="./css/event.css">
+<link rel="stylesheet" href="./css/quiz.css">
+<link rel="stylesheet" href="./css/payment.css">
+<link rel="stylesheet" href="./css/layout.css">
+<link rel="stylesheet" href="./css/auth.css">
+<link rel="stylesheet" href="./css/components.css">
+<link rel="stylesheet" href="./css/icons.css?v=icons-1">
+<link rel="stylesheet" href="./css/chatbot.css">
+<link rel="stylesheet" href="./css/responsive.css?v=responsive1">
+<link rel="stylesheet" href="./redesign.css?v=responsive1">
+<link rel="stylesheet" href="./css/catselect-bg.css?v=catselect-v7">
+<link rel="stylesheet" href="./css/ui-fixes.css?v=8">
+<link rel="stylesheet" href="./css/mobile.css?v=mobile-5">
+</head>
+<body>
+<div id="toast"></div>
+<div id="search-modal" class="search-screen">
+  <div class="search-card">
+    <h3 class="search-title">T&#236;m ki&#7871;m l&#7883;ch s&#7917;</h3>
+    <p class="search-subtitle">Nh&#7853;p nh&#226;n v&#7853;t, s&#7921; ki&#7879;n ho&#7863;c tri&#7873;u &#273;&#7841;i. H&#7879; th&#7889;ng s&#7869; hi&#7875;n th&#7883; t&#243;m t&#7855;t nhanh ngay trong web, sau &#273;&#243; b&#7841;n c&#243; th&#7875; m&#7903; th&#234;m c&#225;c ngu&#7891;n tham kh&#7843;o.</p>
+    <div class="search-row">
+      <input type="text" id="history-search-input" class="search-input" placeholder="V&#237; d&#7909;: Tr&#7853;n B&#7841;ch &#272;&#7857;ng, Nh&#224; Tr&#7847;n, H&#249;ng V&#432;&#417;ng">
+      <button type="button" class="search-btn" onclick="runHistorySearch()">T&#236;m ngay</button>
+    </div>
+    <div id="history-search-error" class="search-error"></div>
+    <div id="history-search-results" class="search-results"></div>
+    <div class="search-actions">
+      <button type="button" class="search-close" onclick="hideSearchModal()">&#272;&#243;ng</button>
+    </div>
+  </div>
+</div>
+
+<!-- --- SIDE MENU (hamburger) --- -->
+<div id="side-menu-overlay" class="side-overlay" onclick="closeSideMenu()"></div>
+<div id="side-menu" class="side-menu">
+  <div class="side-menu-top">
+    <div class="side-menu-brand">&#9733; Temporal Odyssey</div>
+    <div class="side-menu-close" onclick="closeSideMenu()">&times;</div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="side-tabs">
+    <div class="side-tab active" onclick="switchSideTab('info')">&#9432; Th&#244;ng tin</div>
+    <div class="side-tab" onclick="switchSideTab('lang')">&#127760; Ng&#244;n ng&#7919;</div>
+  </div>
+  <!-- TH&#212;NG TIN -->
+  <div class="side-panel active" id="spanel-info">
+    <!-- User info only -->
+    <div class="side-menu-user">
+      <div class="side-menu-avatar" id="side-avatar">
+        <svg width="36" height="36" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="18" fill="rgba(201,168,76,.15)"/>
+          <circle cx="18" cy="14" r="7" fill="rgba(201,168,76,.5)"/>
+          <ellipse cx="18" cy="30" rx="11" ry="7" fill="rgba(201,168,76,.4)"/>
+        </svg>
+      </div>
+      <div class="side-user-details">
+        <div class="side-menu-username" id="side-username">Kh&#225;ch</div>
+        <div class="side-user-stats">
+          <span class="side-stat">&#9733; <span id="side-xp">120</span> XP</span>
+          <span class="side-stat">&#127918; <span id="side-plays">0</span> b&#7843;n &#273;&#7891; ch&#417;i</span>
+        </div>
+        <div class="side-user-free">C&#242;n <span id="side-free">5</span> l&#432;&#7907;t mi&#7877;n ph&#237;</div>
+      </div>
+    </div>
+    <div class="side-menu-divider"></div>
+
+    <!-- &#272;i&#7873;u h&#432;&#7899;ng -->
+    <div class="side-menu-item" onclick="closeSideMenu();go('journal',curCat)">&#128214; Nh&#7853;t K&#253; &amp; X&#7871;p H&#7841;ng</div>
+    <div class="side-menu-item" onclick="closeSideMenu();go('pay','')">&#11088; N&#226;ng C&#7845;p</div>
+    <div class="side-menu-divider"></div>
+
+    <!-- Accordion: Ti&#7871;n &#273;&#7897; m&#7903; kh&#243;a + danh s&#225;ch b&#7843;n ch&#417;i -->
+    <div class="side-menu-section">Ti&#7871;n &#273;&#7897; m&#7903; kh&#243;a</div>
+
+    <!-- HUY&#7872;N THO&#7840;I accordion -->
+    <div class="side-accordion" id="acc-myth">
+      <div class="side-acc-header" onclick="toggleAccordion('myth')">
+        <span>&#128218; Huy&#7873;n Tho&#7841;i</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="side-unlock-badge unlocked">&#272;&#227; m&#7903;</span>
+          <span class="side-acc-arrow" id="arr-myth">&#9660;</span>
+        </div>
+      </div>
+      <div class="side-acc-body" id="acc-body-myth">
+        <div class="side-acc-desc">&#9733; D&#7877; &#8211; K&#7875; chuy&#7879;n ch&#7885;n nh&#225;nh</div>
+        <div class="side-acc-progress">
+          <div class="side-acc-bar"><div class="side-acc-fill myth-fill" id="myth-fill"></div></div>
+          <span class="side-acc-count" id="myth-count">0 / 15 b&#7843;n</span>
+        </div>
+        <div class="side-acc-btn" onclick="closeSideMenu();selectCat('myth')">&#9654; Ch&#417;i ngay</div>
+      </div>
+    </div>
+
+    <!-- CHI&#7870;N TR&#7852;N accordion -->
+    <div class="side-accordion" id="acc-battle">
+      <div class="side-acc-header" onclick="toggleAccordion('battle')">
+        <span>&#9876; Chi&#7871;n Tr&#7853;n</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="side-unlock-badge" id="side-badge-battle">HT b&#7843;n 0/15</span>
+          <span class="side-acc-arrow" id="arr-battle">&#9660;</span>
+        </div>
+      </div>
+      <div class="side-acc-body" id="acc-body-battle">
+        <div class="side-acc-desc">&#9876; V&#7915;a &#8211; Quiz t&#7889;c &#273;&#7897; c&#243; &#273;&#7871;m gi&#7901;</div>
+        <div class="side-acc-unlock-req" id="battle-req">&#128274; C&#7847;n ch&#417;i Huy&#7873;n Tho&#7841;i &#273;&#7871;n b&#7843;n 15</div>
+        <div class="side-acc-progress">
+          <div class="side-acc-bar"><div class="side-acc-fill battle-fill" id="battle-fill"></div></div>
+          <span class="side-acc-count" id="battle-count">0 / 15 b&#7843;n</span>
+        </div>
+        <div class="side-acc-btn" id="battle-play-btn" onclick="closeSideMenu();selectCat('battle')">&#9654; Ch&#417;i ngay</div>
+      </div>
+    </div>
+
+    <!-- TRI&#7872;U &#272;&#7840;I accordion -->
+    <div class="side-accordion" id="acc-dynasty">
+      <div class="side-acc-header" onclick="toggleAccordion('dynasty')">
+        <span>&#127983; Tri&#7873;u &#272;&#7841;i</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="side-unlock-badge" id="side-badge-dynasty">CT 0/15+HT 0/30</span>
+          <span class="side-acc-arrow" id="arr-dynasty">&#9660;</span>
+        </div>
+      </div>
+      <div class="side-acc-body" id="acc-body-dynasty">
+        <div class="side-acc-desc">&#128293; Kh&#243; &#8211; S&#7855;p x&#7871;p timeline l&#7883;ch s&#7917;</div>
+        <div class="side-acc-unlock-req" id="dynasty-req">&#128274; C&#7847;n CT b&#7843;n 15 + HT b&#7843;n 30</div>
+        <div class="side-acc-progress">
+          <div class="side-acc-bar"><div class="side-acc-fill dynasty-fill" id="dynasty-fill"></div></div>
+          <span class="side-acc-count" id="dynasty-count">CT 0/15 &#8211; HT 0/30</span>
+        </div>
+        <div class="side-acc-btn" id="dynasty-play-btn" onclick="closeSideMenu();selectCat('dynasty')">&#9654; Ch&#417;i ngay</div>
+      </div>
+    </div>
+
+    <div class="side-menu-divider"></div>
+    <div class="side-menu-item" onclick="closeSideMenu();showSearchModal()">&#128269; T&#236;m ki&#7871;m l&#7883;ch s&#7917;</div>
+    <div class="side-menu-item danger" onclick="closeSideMenu();handleLogout()">&#128682; &#272;&#259;ng xu&#7845;t</div>
+  </div>
+
+  <!-- TAB: NG&#212;N NG&#7918; -->
+  <div class="side-panel" id="spanel-lang">
+    <div style="padding:18px 18px 10px;font-size:13px;color:var(--warm);line-height:1.8">
+      Ch&#7885;n ng&#244;n ng&#7919; hi&#7875;n th&#7883; trong &#7913;ng d&#7909;ng.
+    </div>
+    <div class="side-lang-opt active" id="slang-vi" onclick="setLang('vi')">
+      <span class="slang-flag">&#127483;&#127475;</span>
+      <div><div class="slang-name">Ti&#7871;ng Vi&#7879;t</div><div class="slang-sub">Vi&#7879;t Nam</div></div>
+      <span class="slang-check" id="slang-check-vi">&#10003;</span>
+    </div>
+    <div class="side-lang-opt" id="slang-en" onclick="setLang('en')">
+      <span class="slang-flag">&#127482;&#127480;</span>
+      <div><div class="slang-name">English</div><div class="slang-sub">United States</div></div>
+      <span class="slang-check" id="slang-check-en"></span>
+    </div>
+    <div class="side-lang-opt" id="slang-zh" onclick="setLang('zh')">
+      <span class="slang-flag">&#127464;&#127475;</span>
+      <div><div class="slang-name">&#20013;&#25991;</div><div class="slang-sub">&#20013;&#22269;&#22823;&#38470;</div></div>
+      <span class="slang-check" id="slang-check-zh"></span>
+    </div>
+    <div class="side-lang-opt" id="slang-fr" onclick="setLang('fr')">
+      <span class="slang-flag">&#127467;&#127479;</span>
+      <div><div class="slang-name">Fran&#231;ais</div><div class="slang-sub">France</div></div>
+      <span class="slang-check" id="slang-check-fr"></span>
+    </div>
+  </div>
+</div>
+
+<!-- --- CAT SELECT SCREEN --- -->
+<div id="s-catselect" class="screen">
+  <div class="topnav">
+    <div class="tnbrand" onclick="go('landing','')" style="cursor:pointer">&#9733; TEMPORAL ODYSSEY</div>
+    <div style="font-size:13px;color:var(--warm);letter-spacing:1px">Ch&#7885;n h&#224;nh tr&#236;nh</div>
+  </div>
+  <div class="catselect-body">
+    <div class="catselect-title">Ch&#7885;n H&#224;nh Tr&#236;nh C&#7911;a B&#7841;n</div>
+    <div class="catselect-sub">M&#7895;i con &#273;&#432;&#7901;ng c&#243; c&#225;ch ch&#417;i, &#273;&#7897; kh&#243; v&#224; ph&#7847;n th&#432;&#7903;ng ri&#234;ng</div>
+    <div class="cats-select">
+      <div class="cat cat-sel" data-cat="myth" id="cs-myth" onclick="selectCat('myth')">
+        <div class="cat-img">
+          <div class="cat-img-bg"></div>
+          <div class="cat-img-ov"></div>
+          <div class="cat-em">&#128218;</div>
+        </div>
+        <div class="cat-meta">
+          <span>&#9733; D&#7877;</span><span>&#128214; K&#7875; Chuy&#7879;n</span>
+        </div>
+        <div class="cat-foot">
+          <div class="cat-name">Huy&#7873;n Tho&#7841;i</div>
+          <div class="cat-desc"></div>
+          <div class="cat-pill cat-status" id="cs-myth-status">&#9989; M&#7903; kh&#243;a</div>
+        </div>
+      </div>
+
+      <div class="cat cat-sel" data-cat="battle" id="cs-battle" onclick="selectCat('battle')">
+        <div class="cat-img">
+          <div class="cat-img-bg"></div>
+          <div class="cat-img-ov"></div>
+          <div class="cat-em">&#9876;</div>
+        </div>
+        <div class="cat-meta">
+          <span>&#9876; V&#7915;a</span><span>&#9200; T&#7889;c &#272;&#7897;</span>
+        </div>
+        <div class="cat-foot">
+          <div class="cat-name">Chi&#7871;n Tr&#7853;n</div>
+          <div class="cat-desc"></div>
+          <div class="cat-pill cat-status" id="cs-battle-status">&#128274; C&#7847;n Huy&#7873;n Tho&#7841;i b&#7843;n 15</div>
+        </div>
+      </div>
+
+      <div class="cat cat-sel" data-cat="dynasty" id="cs-dynasty" onclick="selectCat('dynasty')">
+        <div class="cat-img">
+          <div class="cat-img-bg"></div>
+          <div class="cat-img-ov"></div>
+          <div class="cat-em">&#127983;</div>
+        </div>
+        <div class="cat-meta">
+          <span>&#128293; Kh&#243;</span><span>&#128197; Timeline</span>
+        </div>
+        <div class="cat-foot">
+          <div class="cat-name">Tri&#7873;u &#272;&#7841;i</div>
+          <div class="cat-desc"></div>
+          <div class="cat-pill cat-status" id="cs-dynasty-status">&#128274; C&#7847;n Chi&#7871;n Tr&#7853;n b&#7843;n 15 + Huy&#7873;n Tho&#7841;i b&#7843;n 30</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="s-auth" class="screen auth-screen active">
+  <div class="auth-card">
+    <button type="button" class="auth-close" onclick="hideAuthScreen()" aria-label="&#272;&#243;ng">&times;</button>
+    <div class="auth-hero">
+      <div class="auth-kicker">Temporal Odyssey</div>
+      <h2 class="auth-title">Ch&#224;o m&#7915;ng b&#7841;n &#273;&#7871;n v&#7899;i Temporal Odyssey!</h2>
+      <p class="auth-subtitle">Kh&#7903;i &#273;&#7847;u h&#224;nh tr&#236;nh xuy&#234;n d&#242;ng l&#7883;ch s&#7917; v&#7899;i kh&#244;ng gian &#273;&#259;ng nh&#7853;p n&#7893;i b&#7853;t, d&#7877; nh&#236;n v&#224; d&#7877; s&#7917; d&#7909;ng.</p>
+    </div>
+    <div class="auth-demo">
+      T&#224;i kho&#7843;n demo: <strong>datascience</strong><br>
+      M&#7853;t kh&#7849;u demo: <strong>uneti</strong>
+    </div>
+    <div class="auth-tabs">
+      <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuth('login')">&#272;&#259;ng nh&#7853;p</button>
+      <button type="button" id="tab-register" class="auth-tab" onclick="switchAuth('register')">&#272;&#259;ng k&#253;</button>
+    </div>
+    <div id="login-box" class="auth-panel active">
+      <label class="auth-label" for="login-user">T&#234;n &#273;&#259;ng nh&#7853;p</label>
+      <input type="text" id="login-user" class="auth-input" placeholder="datascience" autocomplete="username" maxlength="30">
+      <label class="auth-label" for="login-pass">M&#7853;t kh&#7849;u</label>
+      <input type="password" id="login-pass" class="auth-input" placeholder="uneti" autocomplete="current-password" maxlength="50">
+      <div id="login-err" class="auth-error"></div>
+      <button type="button" class="btn-main auth-btn" onclick="handleLogin()">V&#224;o h&#7879; th&#7889;ng</button>
+      <p class="auth-note">B&#7841;n c&#243; th&#7875; d&#249;ng nhanh t&#224;i kho&#7843;n demo &#7903; tr&#234;n &#273;&#7875; v&#224;o th&#7917;.</p>
+    </div>
+    <div id="register-box" class="auth-panel">
+      <label class="auth-label" for="reg-user">T&#234;n &#273;&#259;ng nh&#7853;p m&#7899;i</label>
+      <input type="text" id="reg-user" class="auth-input" placeholder="Nh&#7853;p t&#234;n &#273;&#259;ng nh&#7853;p" autocomplete="username" maxlength="30">
+      <label class="auth-label" for="reg-pass">M&#7853;t kh&#7849;u</label>
+      <input type="password" id="reg-pass" class="auth-input" placeholder="Nh&#7853;p m&#7853;t kh&#7849;u" autocomplete="new-password" maxlength="50">
+      <label class="auth-label" for="reg-pass2">Nh&#7853;p l&#7841;i m&#7853;t kh&#7849;u</label>
+      <input type="password" id="reg-pass2" class="auth-input" placeholder="Nh&#7853;p l&#7841;i m&#7853;t kh&#7849;u" autocomplete="new-password" maxlength="50">
+      <div id="reg-err" class="auth-error"></div>
+      <button type="button" class="btn-main auth-btn" onclick="handleRegister()">T&#7841;o t&#224;i kho&#7843;n</button>
+      <p class="auth-note">T&#224;i kho&#7843;n &#273;&#259;ng k&#253; s&#7869; &#273;&#432;&#7907;c d&#249;ng l&#224;m t&#224;i kho&#7843;n &#273;&#259;ng nh&#7853;p cho ng&#432;&#7901;i d&#249;ng tr&#234;n m&#225;y n&#224;y.</p>
+    </div>
+  </div>
+ </div>
+
+<div id="s-journal" class="screen">
+  <div class="mapbar">
+    <div class="mapbar-left">
+      <div class="back-btn" onclick="go('map',curCat)">&#8249;</div>
+      <div class="mapbar-title">Nhật Ký &amp; Xếp Hạng</div>
+    </div>
+    <div class="stat-row">
+      <div class="chip">⚡ <span id="journal-xp-disp">120</span> XP</div>
+      <div class="chip">🎮 <span id="journal-free-disp">3</span></div>
+    </div>
+  </div>
+
+  <div class="journal-wrap">
+    <div class="journal-hero">
+      <div class="journal-card">
+        <div class="journal-kicker">Hồ sơ hiện tại</div>
+        <div class="journal-big" id="journal-current-user">datascience</div>
+        <div class="journal-sub" id="journal-current-summary">Theo dõi lịch sử trải nghiệm và tiến trình điểm số của bạn.</div>
+      </div>
+      <div class="journal-card">
+        <div class="journal-kicker">Tổng điểm</div>
+        <div class="journal-big" id="journal-current-xp">120 XP</div>
+        <div class="journal-sub">Điểm này được dùng để mở khóa nội dung và nâng cấp hành trình.</div>
+      </div>
+      <div class="journal-card">
+        <div class="journal-kicker">Lượt miễn phí</div>
+        <div class="journal-big" id="journal-current-free">3</div>
+        <div class="journal-sub">Miễn phí còn lại trong ngày hoặc theo trạng thái tài khoản.</div>
+      </div>
+    </div>
+
+    <div class="journal-tabs">
+      <button type="button" id="journal-tab-history" class="journal-tab active" onclick="switchJournalTab('history')">Nhật Ký</button>
+      <button type="button" id="journal-tab-rank" class="journal-tab" onclick="switchJournalTab('rank')">Xếp Hạng</button>
+    </div>
+
+    <div id="journal-panel-history" class="journal-panel active">
+      <div class="journal-grid">
+        <div>
+          <div class="journal-list" id="journal-history-list"></div>
+        </div>
+        <div>
+          <div class="journal-card">
+            <div class="journal-kicker">Tổng quan</div>
+            <div class="journal-sub" id="journal-stats-summary">Chưa có đủ dữ liệu trải nghiệm.</div>
+            <div class="journal-side-note">Hãy hoàn thành thêm sự kiện, xem video hoặc mở khóa nội dung để cập nhật thống kê.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="journal-panel-rank" class="journal-panel">
+      <div class="leaderboard-list" id="leaderboard-list"></div>
+      <div class="journal-side-note">Xếp hạng hiện được tính giữa các tài khoản đã tạo hoặc đăng nhập trên cùng trình duyệt này.</div>
+    </div>
+  </div>
+
+  <div class="bnav">
+    <div class="bni" onclick="go('map',curCat)"><div class="bni-ic">🗺️</div><div class="bni-lb">Bản Đồ</div></div>
+    <div class="bni on"><div class="bni-ic">📖</div><div class="bni-lb">Nhật Ký</div></div>
+    <div class="bni" onclick="go('pay','')"><div class="bni-ic">⭐</div><div class="bni-lb">Nâng Cấp</div></div>
+  </div>
+</div>
+
+<!-- ---------------------------------------
+     LANDING
+--------------------------------------- -->
+<div id="s-landing" class="screen active">
+  <nav class="topnav">
+    <div class="tnbrand">&#9733; TEMPORAL ODYSSEY</div>
+    <div class="tnlinks">
+      <div class="tnlink" onclick="showSearchModal()">T&#236;m Ki&#7871;m</div>
+      <div class="tnlink lang-sel-wrap" id="lang-sel-wrap">
+        <span onclick="toggleLangMenu()" style="cursor:pointer">&#127760; <span id="lang-label">VI</span> &#9660;</span>
+        <div class="lang-menu" id="lang-menu">
+          <div class="lang-opt active" onclick="setLang('vi')">&#127483;&#127475; Ti&#7871;ng Vi&#7879;t</div>
+          <div class="lang-opt" onclick="setLang('en')">&#127482;&#127480; English</div>
+          <div class="lang-opt" onclick="setLang('zh')">&#127464;&#127475; &#20013;&#25991;</div>
+        </div>
+      </div>
+      <div class="tnlink" id="nav-login-link" onclick="showAuthScreen()">&#272;&#259;ng nh&#7853;p</div>
+      <div id="user-info-nav">
+        <span class="nav-hello">Xin ch&#224;o, <b id="nav-username"></b></span>
+        <span class="tnlink nav-logout" onclick="handleLogout()">&#272;&#259;ng xu&#7845;t</span>
+      </div>
+      <div class="tnlink hamburger-btn" onclick="toggleSideMenu()" aria-label="Menu"></div>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <!-- LEFT COURT ORNAMENT PANEL -->
+<svg class="orn-panel orn-panel-l" viewBox="0 0 72 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <filter id="og1"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="og1s"><feGaussianBlur stdDeviation="1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="goldV1" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#ffe8a0" stop-opacity="0"/>
+    <stop offset="15%" stop-color="#ffe8a0" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#c9a84c" stop-opacity="0.85"/>
+    <stop offset="85%" stop-color="#ffe8a0" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#ffe8a0" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="goldV1b" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#c9a84c" stop-opacity="0"/>
+    <stop offset="20%" stop-color="#c9a84c" stop-opacity="0.5"/>
+    <stop offset="80%" stop-color="#c9a84c" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#c9a84c" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="lotusGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#ffe8a0" stop-opacity="0.6"/>
+    <stop offset="100%" stop-color="#c9a84c" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+
+<!-- OUTER EDGE LINE -->
+<line x1="4" y1="0" x2="4" y2="900" stroke="url(#goldV1)" stroke-width="1.5"/>
+<!-- INNER EDGE LINE -->
+<line x1="68" y1="0" x2="68" y2="900" stroke="url(#goldV1)" stroke-width="0.8" opacity="0.5"/>
+
+<!-- MAIN BORDER LINE with breaks at ornaments -->
+<line x1="14" y1="0" x2="14" y2="900" stroke="url(#goldV1)" stroke-width="2.5" filter="url(#og1s)"/>
+
+<!-- VERTICAL ROPE BRAID texture on main line -->
+<g opacity="0.4" stroke="#c9a84c" stroke-width="1" fill="none">
+  <path d="M12,20 C16,30 10,40 14,50 C18,60 12,70 16,80 C20,90 14,100 18,110 C22,120 16,130 20,140"/>
+  <path d="M16,20 C12,30 18,40 14,50 C10,60 16,70 12,80 C8,90 14,100 10,110 C6,120 12,130 8,140"/>
+  <path d="M12,140 C16,150 10,160 14,170 C18,180 12,190 16,200 C20,210 14,220 18,230 C22,240 16,250 20,260"/>
+  <path d="M16,140 C12,150 18,160 14,170 C10,180 16,190 12,200 C8,210 14,220 10,230 C6,240 12,250 8,260"/>
+  <path d="M12,260 C16,270 10,280 14,290 C18,300 12,310 16,320 C20,330 14,340 18,350 C22,360 16,370 20,380"/>
+  <path d="M16,260 C12,270 18,280 14,290 C10,300 16,310 12,320 C8,330 14,340 10,350 C6,360 12,370 8,380"/>
+  <path d="M12,380 C16,390 10,400 14,410 C18,420 12,430 16,440 C20,450 14,460 18,470 C22,480 16,490 20,500"/>
+  <path d="M16,380 C12,390 18,400 14,410 C10,420 16,430 12,440 C8,450 14,460 10,470 C6,480 12,490 8,500"/>
+  <path d="M12,500 C16,510 10,520 14,530 C18,540 12,550 16,560 C20,570 14,580 18,590 C22,600 16,610 20,620"/>
+  <path d="M16,500 C12,510 18,520 14,530 C10,540 16,550 12,560 C8,570 14,580 10,590 C6,600 12,610 8,620"/>
+  <path d="M12,620 C16,630 10,640 14,650 C18,660 12,670 16,680 C20,690 14,700 18,710"/>
+  <path d="M16,620 C12,630 18,640 14,650 C10,660 16,670 12,680 C8,690 14,700 10,710"/>
+</g>
+
+<!-- --- LOTUS FLOWERS at intervals --- -->
+<!-- Macro: full lotus at y=90, 270, 450, 630, 810 -->
+<!-- Macro: small rosette at y=180, 360, 540, 720 -->
+
+<!-- Helper: define lotus as group, reuse with transform -->
+<!-- LARGE LOTUS @ y=90 -->
+<g transform="translate(36,90)" filter="url(#og1)">
+  <!-- Glow bg -->
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlow)"/>
+  <!-- Outer petals (8) -->
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/>
+    <ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/>
+    <ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/>
+    <ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/>
+    <ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <!-- Mid petals (8) offset 22.5? -->
+  <g stroke="#ffe8a0" stroke-width="1" fill="#ffe8a0" fill-opacity="0.12">
+    <ellipse rx="5" ry="14" transform="rotate(22.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(67.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(112.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(157.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(202.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(247.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(292.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(337.5)"/>
+  </g>
+  <!-- Inner petals (6) -->
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/>
+    <ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/>
+    <ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/>
+    <ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <!-- Center stamens -->
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+  <!-- Stamen dots ring -->
+  <g fill="#ffe8a0" opacity="0.8">
+    <circle cx="0" cy="-6" r="1.2"/>
+    <circle cx="5.2" cy="-3" r="1.2"/>
+    <circle cx="5.2" cy="3" r="1.2"/>
+    <circle cx="0" cy="6" r="1.2"/>
+    <circle cx="-5.2" cy="3" r="1.2"/>
+    <circle cx="-5.2" cy="-3" r="1.2"/>
+  </g>
+</g>
+
+<!-- SMALL ROSETTE @ y=180 -->
+<g transform="translate(36,180)" filter="url(#og1s)" opacity="0.7">
+  <g stroke="#c9a84c" stroke-width="1" fill="#c9a84c" fill-opacity="0.1">
+    <ellipse rx="4" ry="11" transform="rotate(0)"/>
+    <ellipse rx="4" ry="11" transform="rotate(45)"/>
+    <ellipse rx="4" ry="11" transform="rotate(90)"/>
+    <ellipse rx="4" ry="11" transform="rotate(135)"/>
+    <ellipse rx="4" ry="11" transform="rotate(180)"/>
+    <ellipse rx="4" ry="11" transform="rotate(225)"/>
+    <ellipse rx="4" ry="11" transform="rotate(270)"/>
+    <ellipse rx="4" ry="11" transform="rotate(315)"/>
+  </g>
+  <circle cx="0" cy="0" r="5" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1"/>
+  <circle cx="0" cy="0" r="2.5" fill="#ffe8a0" opacity="0.9"/>
+</g>
+
+<!-- Diamond connector between ornaments -->
+<g fill="none" stroke="#c9a84c" opacity="0.5">
+  <!-- y=135 diamond -->
+  <polygon points="36,120 44,135 36,150 28,135" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+  <!-- y=225 diamond -->
+  <polygon points="36,210 44,225 36,240 28,225" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+</g>
+
+<!-- LARGE LOTUS @ y=270 -->
+<g transform="translate(36,270)" filter="url(#og1)">
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlow)"/>
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/>
+    <ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/>
+    <ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/>
+    <ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/>
+    <ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1" fill="#ffe8a0" fill-opacity="0.12">
+    <ellipse rx="5" ry="14" transform="rotate(22.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(67.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(112.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(157.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(202.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(247.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(292.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(337.5)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/>
+    <ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/>
+    <ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/>
+    <ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+  <g fill="#ffe8a0" opacity="0.8">
+    <circle cx="0" cy="-6" r="1.2"/><circle cx="5.2" cy="-3" r="1.2"/>
+    <circle cx="5.2" cy="3" r="1.2"/><circle cx="0" cy="6" r="1.2"/>
+    <circle cx="-5.2" cy="3" r="1.2"/><circle cx="-5.2" cy="-3" r="1.2"/>
+  </g>
+</g>
+
+<!-- SMALL ROSETTE @ y=360 -->
+<g transform="translate(36,360)" filter="url(#og1s)" opacity="0.7">
+  <g stroke="#c9a84c" stroke-width="1" fill="#c9a84c" fill-opacity="0.1">
+    <ellipse rx="4" ry="11" transform="rotate(0)"/><ellipse rx="4" ry="11" transform="rotate(45)"/>
+    <ellipse rx="4" ry="11" transform="rotate(90)"/><ellipse rx="4" ry="11" transform="rotate(135)"/>
+    <ellipse rx="4" ry="11" transform="rotate(180)"/><ellipse rx="4" ry="11" transform="rotate(225)"/>
+    <ellipse rx="4" ry="11" transform="rotate(270)"/><ellipse rx="4" ry="11" transform="rotate(315)"/>
+  </g>
+  <circle cx="0" cy="0" r="5" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1"/>
+  <circle cx="0" cy="0" r="2.5" fill="#ffe8a0" opacity="0.9"/>
+</g>
+
+<g fill="none" stroke="#c9a84c" opacity="0.5">
+  <polygon points="36,315 44,330 36,345 28,330" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+  <polygon points="36,405 44,420 36,435 28,420" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+</g>
+
+<!-- LARGE LOTUS @ y=450 -->
+<g transform="translate(36,450)" filter="url(#og1)">
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlow)"/>
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/><ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/><ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/><ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/><ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1" fill="#ffe8a0" fill-opacity="0.12">
+    <ellipse rx="5" ry="14" transform="rotate(22.5)"/><ellipse rx="5" ry="14" transform="rotate(67.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(112.5)"/><ellipse rx="5" ry="14" transform="rotate(157.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(202.5)"/><ellipse rx="5" ry="14" transform="rotate(247.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(292.5)"/><ellipse rx="5" ry="14" transform="rotate(337.5)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/><ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/><ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/><ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+  <g fill="#ffe8a0" opacity="0.8">
+    <circle cx="0" cy="-6" r="1.2"/><circle cx="5.2" cy="-3" r="1.2"/>
+    <circle cx="5.2" cy="3" r="1.2"/><circle cx="0" cy="6" r="1.2"/>
+    <circle cx="-5.2" cy="3" r="1.2"/><circle cx="-5.2" cy="-3" r="1.2"/>
+  </g>
+</g>
+
+<!-- SMALL ROSETTE @ y=540 -->
+<g transform="translate(36,540)" filter="url(#og1s)" opacity="0.7">
+  <g stroke="#c9a84c" stroke-width="1" fill="#c9a84c" fill-opacity="0.1">
+    <ellipse rx="4" ry="11" transform="rotate(0)"/><ellipse rx="4" ry="11" transform="rotate(45)"/>
+    <ellipse rx="4" ry="11" transform="rotate(90)"/><ellipse rx="4" ry="11" transform="rotate(135)"/>
+    <ellipse rx="4" ry="11" transform="rotate(180)"/><ellipse rx="4" ry="11" transform="rotate(225)"/>
+    <ellipse rx="4" ry="11" transform="rotate(270)"/><ellipse rx="4" ry="11" transform="rotate(315)"/>
+  </g>
+  <circle cx="0" cy="0" r="5" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1"/>
+  <circle cx="0" cy="0" r="2.5" fill="#ffe8a0" opacity="0.9"/>
+</g>
+
+<g fill="none" stroke="#c9a84c" opacity="0.5">
+  <polygon points="36,495 44,510 36,525 28,510" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+  <polygon points="36,585 44,600 36,615 28,600" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+</g>
+
+<!-- LARGE LOTUS @ y=630 -->
+<g transform="translate(36,630)" filter="url(#og1)">
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlow)"/>
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/><ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/><ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/><ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/><ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1" fill="#ffe8a0" fill-opacity="0.12">
+    <ellipse rx="5" ry="14" transform="rotate(22.5)"/><ellipse rx="5" ry="14" transform="rotate(67.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(112.5)"/><ellipse rx="5" ry="14" transform="rotate(157.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(202.5)"/><ellipse rx="5" ry="14" transform="rotate(247.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(292.5)"/><ellipse rx="5" ry="14" transform="rotate(337.5)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/><ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/><ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/><ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+  <g fill="#ffe8a0" opacity="0.8">
+    <circle cx="0" cy="-6" r="1.2"/><circle cx="5.2" cy="-3" r="1.2"/>
+    <circle cx="5.2" cy="3" r="1.2"/><circle cx="0" cy="6" r="1.2"/>
+    <circle cx="-5.2" cy="3" r="1.2"/><circle cx="-5.2" cy="-3" r="1.2"/>
+  </g>
+</g>
+
+<!-- SMALL ROSETTE @ y=720 -->
+<g transform="translate(36,720)" filter="url(#og1s)" opacity="0.7">
+  <g stroke="#c9a84c" stroke-width="1" fill="#c9a84c" fill-opacity="0.1">
+    <ellipse rx="4" ry="11" transform="rotate(0)"/><ellipse rx="4" ry="11" transform="rotate(45)"/>
+    <ellipse rx="4" ry="11" transform="rotate(90)"/><ellipse rx="4" ry="11" transform="rotate(135)"/>
+    <ellipse rx="4" ry="11" transform="rotate(180)"/><ellipse rx="4" ry="11" transform="rotate(225)"/>
+    <ellipse rx="4" ry="11" transform="rotate(270)"/><ellipse rx="4" ry="11" transform="rotate(315)"/>
+  </g>
+  <circle cx="0" cy="0" r="5" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1"/>
+  <circle cx="0" cy="0" r="2.5" fill="#ffe8a0" opacity="0.9"/>
+</g>
+
+<g fill="none" stroke="#c9a84c" opacity="0.5">
+  <polygon points="36,675 44,690 36,705 28,690" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+  <polygon points="36,765 44,780 36,795 28,780" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+</g>
+
+<!-- LARGE LOTUS @ y=810 -->
+<g transform="translate(36,810)" filter="url(#og1)">
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlow)"/>
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/><ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/><ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/><ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/><ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/><ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/><ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/><ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+</g>
+
+<!-- CLOUD SCROLLS (m?y cu?n) between lotuses ? decorative S-curves -->
+<g stroke="#c9a84c" stroke-width="1.2" fill="none" opacity="0.45" stroke-linecap="round">
+  <!-- y=135 area -->
+  <path d="M28,128 C22,132 20,138 24,142 C28,146 34,144 34,140 C34,136 30,134 26,136"/>
+  <path d="M44,128 C50,132 52,138 48,142 C44,146 38,144 38,140 C38,136 42,134 46,136"/>
+  <!-- y=225 area -->
+  <path d="M28,218 C22,222 20,228 24,232 C28,236 34,234 34,230 C34,226 30,224 26,226"/>
+  <path d="M44,218 C50,222 52,228 48,232 C44,236 38,234 38,230 C38,226 42,224 46,226"/>
+  <!-- y=330 -->
+  <path d="M28,323 C22,327 20,333 24,337 C28,341 34,339 34,335 C34,331 30,329 26,331"/>
+  <path d="M44,323 C50,327 52,333 48,337 C44,341 38,339 38,335 C38,331 42,329 46,331"/>
+  <!-- y=415 -->
+  <path d="M28,408 C22,412 20,418 24,422 C28,426 34,424 34,420 C34,416 30,414 26,416"/>
+  <path d="M44,408 C50,412 52,418 48,422 C44,426 38,424 38,420 C38,416 42,414 46,416"/>
+  <!-- y=510 -->
+  <path d="M28,503 C22,507 20,513 24,517 C28,521 34,519 34,515 C34,511 30,509 26,511"/>
+  <path d="M44,503 C50,507 52,513 48,517 C44,521 38,519 38,515 C38,511 42,509 46,511"/>
+  <!-- y=600 -->
+  <path d="M28,593 C22,597 20,603 24,607 C28,611 34,609 34,605 C34,601 30,599 26,601"/>
+  <path d="M44,593 C50,597 52,603 48,607 C44,611 38,609 38,605 C38,601 42,599 46,601"/>
+  <!-- y=695 -->
+  <path d="M28,688 C22,692 20,698 24,702 C28,706 34,704 34,700 C34,696 30,694 26,696"/>
+  <path d="M44,688 C50,692 52,698 48,702 C44,706 38,704 38,700 C38,696 42,694 46,696"/>
+  <!-- y=775 -->
+  <path d="M28,768 C22,772 20,778 24,782 C28,786 34,784 34,780 C34,776 30,774 26,776"/>
+  <path d="M44,768 C50,772 52,778 48,782 C44,786 38,784 38,780 C38,776 42,774 46,776"/>
+</g>
+
+<!-- LATTICE DOTS along outer edge -->
+<g fill="#c9a84c" opacity="0.35">
+  <circle cx="4" cy="45" r="2"/><circle cx="4" cy="90" r="1.5"/>
+  <circle cx="4" cy="135" r="2"/><circle cx="4" cy="180" r="1.5"/>
+  <circle cx="4" cy="225" r="2"/><circle cx="4" cy="270" r="1.5"/>
+  <circle cx="4" cy="315" r="2"/><circle cx="4" cy="360" r="1.5"/>
+  <circle cx="4" cy="405" r="2"/><circle cx="4" cy="450" r="1.5"/>
+  <circle cx="4" cy="495" r="2"/><circle cx="4" cy="540" r="1.5"/>
+  <circle cx="4" cy="585" r="2"/><circle cx="4" cy="630" r="1.5"/>
+  <circle cx="4" cy="675" r="2"/><circle cx="4" cy="720" r="1.5"/>
+  <circle cx="4" cy="765" r="2"/><circle cx="4" cy="810" r="1.5"/>
+  <circle cx="4" cy="855" r="2"/>
+</g>
+
+</svg>
+    <!-- LEFT COURT ORNAMENT PANEL -->
+<svg class="orn-panel orn-panel-r" style="transform:scaleX(-1)" viewBox="0 0 72 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <filter id="og1r"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="og1rs"><feGaussianBlur stdDeviation="1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="goldV1r" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#ffe8a0" stop-opacity="0"/>
+    <stop offset="15%" stop-color="#ffe8a0" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#c9a84c" stop-opacity="0.85"/>
+    <stop offset="85%" stop-color="#ffe8a0" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#ffe8a0" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="goldV1rb" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#c9a84c" stop-opacity="0"/>
+    <stop offset="20%" stop-color="#c9a84c" stop-opacity="0.5"/>
+    <stop offset="80%" stop-color="#c9a84c" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#c9a84c" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="lotusGlowR" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#ffe8a0" stop-opacity="0.6"/>
+    <stop offset="100%" stop-color="#c9a84c" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+
+<!-- OUTER EDGE LINE -->
+<line x1="4" y1="0" x2="4" y2="900" stroke="url(#goldV1r)" stroke-width="1.5"/>
+<!-- INNER EDGE LINE -->
+<line x1="68" y1="0" x2="68" y2="900" stroke="url(#goldV1r)" stroke-width="0.8" opacity="0.5"/>
+
+<!-- MAIN BORDER LINE with breaks at ornaments -->
+<line x1="14" y1="0" x2="14" y2="900" stroke="url(#goldV1r)" stroke-width="2.5" filter="url(#og1rs)"/>
+
+<!-- VERTICAL ROPE BRAID texture on main line -->
+<g opacity="0.4" stroke="#c9a84c" stroke-width="1" fill="none">
+  <path d="M12,20 C16,30 10,40 14,50 C18,60 12,70 16,80 C20,90 14,100 18,110 C22,120 16,130 20,140"/>
+  <path d="M16,20 C12,30 18,40 14,50 C10,60 16,70 12,80 C8,90 14,100 10,110 C6,120 12,130 8,140"/>
+  <path d="M12,140 C16,150 10,160 14,170 C18,180 12,190 16,200 C20,210 14,220 18,230 C22,240 16,250 20,260"/>
+  <path d="M16,140 C12,150 18,160 14,170 C10,180 16,190 12,200 C8,210 14,220 10,230 C6,240 12,250 8,260"/>
+  <path d="M12,260 C16,270 10,280 14,290 C18,300 12,310 16,320 C20,330 14,340 18,350 C22,360 16,370 20,380"/>
+  <path d="M16,260 C12,270 18,280 14,290 C10,300 16,310 12,320 C8,330 14,340 10,350 C6,360 12,370 8,380"/>
+  <path d="M12,380 C16,390 10,400 14,410 C18,420 12,430 16,440 C20,450 14,460 18,470 C22,480 16,490 20,500"/>
+  <path d="M16,380 C12,390 18,400 14,410 C10,420 16,430 12,440 C8,450 14,460 10,470 C6,480 12,490 8,500"/>
+  <path d="M12,500 C16,510 10,520 14,530 C18,540 12,550 16,560 C20,570 14,580 18,590 C22,600 16,610 20,620"/>
+  <path d="M16,500 C12,510 18,520 14,530 C10,540 16,550 12,560 C8,570 14,580 10,590 C6,600 12,610 8,620"/>
+  <path d="M12,620 C16,630 10,640 14,650 C18,660 12,670 16,680 C20,690 14,700 18,710"/>
+  <path d="M16,620 C12,630 18,640 14,650 C10,660 16,670 12,680 C8,690 14,700 10,710"/>
+</g>
+
+<!-- --- LOTUS FLOWERS at intervals --- -->
+<!-- Macro: full lotus at y=90, 270, 450, 630, 810 -->
+<!-- Macro: small rosette at y=180, 360, 540, 720 -->
+
+<!-- Helper: define lotus as group, reuse with transform -->
+<!-- LARGE LOTUS @ y=90 -->
+<g transform="translate(36,90)" filter="url(#og1r)">
+  <!-- Glow bg -->
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlowR)"/>
+  <!-- Outer petals (8) -->
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/>
+    <ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/>
+    <ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/>
+    <ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/>
+    <ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <!-- Mid petals (8) offset 22.5? -->
+  <g stroke="#ffe8a0" stroke-width="1" fill="#ffe8a0" fill-opacity="0.12">
+    <ellipse rx="5" ry="14" transform="rotate(22.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(67.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(112.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(157.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(202.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(247.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(292.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(337.5)"/>
+  </g>
+  <!-- Inner petals (6) -->
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/>
+    <ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/>
+    <ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/>
+    <ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <!-- Center stamens -->
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+  <!-- Stamen dots ring -->
+  <g fill="#ffe8a0" opacity="0.8">
+    <circle cx="0" cy="-6" r="1.2"/>
+    <circle cx="5.2" cy="-3" r="1.2"/>
+    <circle cx="5.2" cy="3" r="1.2"/>
+    <circle cx="0" cy="6" r="1.2"/>
+    <circle cx="-5.2" cy="3" r="1.2"/>
+    <circle cx="-5.2" cy="-3" r="1.2"/>
+  </g>
+</g>
+
+<!-- SMALL ROSETTE @ y=180 -->
+<g transform="translate(36,180)" filter="url(#og1rs)" opacity="0.7">
+  <g stroke="#c9a84c" stroke-width="1" fill="#c9a84c" fill-opacity="0.1">
+    <ellipse rx="4" ry="11" transform="rotate(0)"/>
+    <ellipse rx="4" ry="11" transform="rotate(45)"/>
+    <ellipse rx="4" ry="11" transform="rotate(90)"/>
+    <ellipse rx="4" ry="11" transform="rotate(135)"/>
+    <ellipse rx="4" ry="11" transform="rotate(180)"/>
+    <ellipse rx="4" ry="11" transform="rotate(225)"/>
+    <ellipse rx="4" ry="11" transform="rotate(270)"/>
+    <ellipse rx="4" ry="11" transform="rotate(315)"/>
+  </g>
+  <circle cx="0" cy="0" r="5" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1"/>
+  <circle cx="0" cy="0" r="2.5" fill="#ffe8a0" opacity="0.9"/>
+</g>
+
+<!-- Diamond connector between ornaments -->
+<g fill="none" stroke="#c9a84c" opacity="0.5">
+  <!-- y=135 diamond -->
+  <polygon points="36,120 44,135 36,150 28,135" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+  <!-- y=225 diamond -->
+  <polygon points="36,210 44,225 36,240 28,225" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+</g>
+
+<!-- LARGE LOTUS @ y=270 -->
+<g transform="translate(36,270)" filter="url(#og1r)">
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlowR)"/>
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/>
+    <ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/>
+    <ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/>
+    <ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/>
+    <ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1" fill="#ffe8a0" fill-opacity="0.12">
+    <ellipse rx="5" ry="14" transform="rotate(22.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(67.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(112.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(157.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(202.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(247.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(292.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(337.5)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/>
+    <ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/>
+    <ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/>
+    <ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+  <g fill="#ffe8a0" opacity="0.8">
+    <circle cx="0" cy="-6" r="1.2"/><circle cx="5.2" cy="-3" r="1.2"/>
+    <circle cx="5.2" cy="3" r="1.2"/><circle cx="0" cy="6" r="1.2"/>
+    <circle cx="-5.2" cy="3" r="1.2"/><circle cx="-5.2" cy="-3" r="1.2"/>
+  </g>
+</g>
+
+<!-- SMALL ROSETTE @ y=360 -->
+<g transform="translate(36,360)" filter="url(#og1rs)" opacity="0.7">
+  <g stroke="#c9a84c" stroke-width="1" fill="#c9a84c" fill-opacity="0.1">
+    <ellipse rx="4" ry="11" transform="rotate(0)"/><ellipse rx="4" ry="11" transform="rotate(45)"/>
+    <ellipse rx="4" ry="11" transform="rotate(90)"/><ellipse rx="4" ry="11" transform="rotate(135)"/>
+    <ellipse rx="4" ry="11" transform="rotate(180)"/><ellipse rx="4" ry="11" transform="rotate(225)"/>
+    <ellipse rx="4" ry="11" transform="rotate(270)"/><ellipse rx="4" ry="11" transform="rotate(315)"/>
+  </g>
+  <circle cx="0" cy="0" r="5" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1"/>
+  <circle cx="0" cy="0" r="2.5" fill="#ffe8a0" opacity="0.9"/>
+</g>
+
+<g fill="none" stroke="#c9a84c" opacity="0.5">
+  <polygon points="36,315 44,330 36,345 28,330" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+  <polygon points="36,405 44,420 36,435 28,420" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+</g>
+
+<!-- LARGE LOTUS @ y=450 -->
+<g transform="translate(36,450)" filter="url(#og1r)">
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlowR)"/>
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/><ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/><ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/><ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/><ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1" fill="#ffe8a0" fill-opacity="0.12">
+    <ellipse rx="5" ry="14" transform="rotate(22.5)"/><ellipse rx="5" ry="14" transform="rotate(67.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(112.5)"/><ellipse rx="5" ry="14" transform="rotate(157.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(202.5)"/><ellipse rx="5" ry="14" transform="rotate(247.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(292.5)"/><ellipse rx="5" ry="14" transform="rotate(337.5)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/><ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/><ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/><ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+  <g fill="#ffe8a0" opacity="0.8">
+    <circle cx="0" cy="-6" r="1.2"/><circle cx="5.2" cy="-3" r="1.2"/>
+    <circle cx="5.2" cy="3" r="1.2"/><circle cx="0" cy="6" r="1.2"/>
+    <circle cx="-5.2" cy="3" r="1.2"/><circle cx="-5.2" cy="-3" r="1.2"/>
+  </g>
+</g>
+
+<!-- SMALL ROSETTE @ y=540 -->
+<g transform="translate(36,540)" filter="url(#og1rs)" opacity="0.7">
+  <g stroke="#c9a84c" stroke-width="1" fill="#c9a84c" fill-opacity="0.1">
+    <ellipse rx="4" ry="11" transform="rotate(0)"/><ellipse rx="4" ry="11" transform="rotate(45)"/>
+    <ellipse rx="4" ry="11" transform="rotate(90)"/><ellipse rx="4" ry="11" transform="rotate(135)"/>
+    <ellipse rx="4" ry="11" transform="rotate(180)"/><ellipse rx="4" ry="11" transform="rotate(225)"/>
+    <ellipse rx="4" ry="11" transform="rotate(270)"/><ellipse rx="4" ry="11" transform="rotate(315)"/>
+  </g>
+  <circle cx="0" cy="0" r="5" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1"/>
+  <circle cx="0" cy="0" r="2.5" fill="#ffe8a0" opacity="0.9"/>
+</g>
+
+<g fill="none" stroke="#c9a84c" opacity="0.5">
+  <polygon points="36,495 44,510 36,525 28,510" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+  <polygon points="36,585 44,600 36,615 28,600" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+</g>
+
+<!-- LARGE LOTUS @ y=630 -->
+<g transform="translate(36,630)" filter="url(#og1r)">
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlowR)"/>
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/><ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/><ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/><ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/><ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1" fill="#ffe8a0" fill-opacity="0.12">
+    <ellipse rx="5" ry="14" transform="rotate(22.5)"/><ellipse rx="5" ry="14" transform="rotate(67.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(112.5)"/><ellipse rx="5" ry="14" transform="rotate(157.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(202.5)"/><ellipse rx="5" ry="14" transform="rotate(247.5)"/>
+    <ellipse rx="5" ry="14" transform="rotate(292.5)"/><ellipse rx="5" ry="14" transform="rotate(337.5)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/><ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/><ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/><ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+  <g fill="#ffe8a0" opacity="0.8">
+    <circle cx="0" cy="-6" r="1.2"/><circle cx="5.2" cy="-3" r="1.2"/>
+    <circle cx="5.2" cy="3" r="1.2"/><circle cx="0" cy="6" r="1.2"/>
+    <circle cx="-5.2" cy="3" r="1.2"/><circle cx="-5.2" cy="-3" r="1.2"/>
+  </g>
+</g>
+
+<!-- SMALL ROSETTE @ y=720 -->
+<g transform="translate(36,720)" filter="url(#og1rs)" opacity="0.7">
+  <g stroke="#c9a84c" stroke-width="1" fill="#c9a84c" fill-opacity="0.1">
+    <ellipse rx="4" ry="11" transform="rotate(0)"/><ellipse rx="4" ry="11" transform="rotate(45)"/>
+    <ellipse rx="4" ry="11" transform="rotate(90)"/><ellipse rx="4" ry="11" transform="rotate(135)"/>
+    <ellipse rx="4" ry="11" transform="rotate(180)"/><ellipse rx="4" ry="11" transform="rotate(225)"/>
+    <ellipse rx="4" ry="11" transform="rotate(270)"/><ellipse rx="4" ry="11" transform="rotate(315)"/>
+  </g>
+  <circle cx="0" cy="0" r="5" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1"/>
+  <circle cx="0" cy="0" r="2.5" fill="#ffe8a0" opacity="0.9"/>
+</g>
+
+<g fill="none" stroke="#c9a84c" opacity="0.5">
+  <polygon points="36,675 44,690 36,705 28,690" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+  <polygon points="36,765 44,780 36,795 28,780" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.08"/>
+</g>
+
+<!-- LARGE LOTUS @ y=810 -->
+<g transform="translate(36,810)" filter="url(#og1r)">
+  <circle cx="0" cy="0" r="28" fill="url(#lotusGlowR)"/>
+  <g stroke="#c9a84c" stroke-width="1.2" fill="#c9a84c" fill-opacity="0.15">
+    <ellipse rx="7" ry="18" transform="rotate(0)"/><ellipse rx="7" ry="18" transform="rotate(45)"/>
+    <ellipse rx="7" ry="18" transform="rotate(90)"/><ellipse rx="7" ry="18" transform="rotate(135)"/>
+    <ellipse rx="7" ry="18" transform="rotate(180)"/><ellipse rx="7" ry="18" transform="rotate(225)"/>
+    <ellipse rx="7" ry="18" transform="rotate(270)"/><ellipse rx="7" ry="18" transform="rotate(315)"/>
+  </g>
+  <g stroke="#ffe8a0" stroke-width="1.5" fill="#ffe8a0" fill-opacity="0.2">
+    <ellipse rx="4" ry="10" transform="rotate(0)"/><ellipse rx="4" ry="10" transform="rotate(60)"/>
+    <ellipse rx="4" ry="10" transform="rotate(120)"/><ellipse rx="4" ry="10" transform="rotate(180)"/>
+    <ellipse rx="4" ry="10" transform="rotate(240)"/><ellipse rx="4" ry="10" transform="rotate(300)"/>
+  </g>
+  <circle cx="0" cy="0" r="7" fill="#c9a84c" stroke="#ffe8a0" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="4" fill="#ffe8a0" opacity="0.9"/>
+  <circle cx="0" cy="0" r="2" fill="#8a5a00"/>
+</g>
+
+<!-- CLOUD SCROLLS (m?y cu?n) between lotuses ? decorative S-curves -->
+<g stroke="#c9a84c" stroke-width="1.2" fill="none" opacity="0.45" stroke-linecap="round">
+  <!-- y=135 area -->
+  <path d="M28,128 C22,132 20,138 24,142 C28,146 34,144 34,140 C34,136 30,134 26,136"/>
+  <path d="M44,128 C50,132 52,138 48,142 C44,146 38,144 38,140 C38,136 42,134 46,136"/>
+  <!-- y=225 area -->
+  <path d="M28,218 C22,222 20,228 24,232 C28,236 34,234 34,230 C34,226 30,224 26,226"/>
+  <path d="M44,218 C50,222 52,228 48,232 C44,236 38,234 38,230 C38,226 42,224 46,226"/>
+  <!-- y=330 -->
+  <path d="M28,323 C22,327 20,333 24,337 C28,341 34,339 34,335 C34,331 30,329 26,331"/>
+  <path d="M44,323 C50,327 52,333 48,337 C44,341 38,339 38,335 C38,331 42,329 46,331"/>
+  <!-- y=415 -->
+  <path d="M28,408 C22,412 20,418 24,422 C28,426 34,424 34,420 C34,416 30,414 26,416"/>
+  <path d="M44,408 C50,412 52,418 48,422 C44,426 38,424 38,420 C38,416 42,414 46,416"/>
+  <!-- y=510 -->
+  <path d="M28,503 C22,507 20,513 24,517 C28,521 34,519 34,515 C34,511 30,509 26,511"/>
+  <path d="M44,503 C50,507 52,513 48,517 C44,521 38,519 38,515 C38,511 42,509 46,511"/>
+  <!-- y=600 -->
+  <path d="M28,593 C22,597 20,603 24,607 C28,611 34,609 34,605 C34,601 30,599 26,601"/>
+  <path d="M44,593 C50,597 52,603 48,607 C44,611 38,609 38,605 C38,601 42,599 46,601"/>
+  <!-- y=695 -->
+  <path d="M28,688 C22,692 20,698 24,702 C28,706 34,704 34,700 C34,696 30,694 26,696"/>
+  <path d="M44,688 C50,692 52,698 48,702 C44,706 38,704 38,700 C38,696 42,694 46,696"/>
+  <!-- y=775 -->
+  <path d="M28,768 C22,772 20,778 24,782 C28,786 34,784 34,780 C34,776 30,774 26,776"/>
+  <path d="M44,768 C50,772 52,778 48,782 C44,786 38,784 38,780 C38,776 42,774 46,776"/>
+</g>
+
+<!-- LATTICE DOTS along outer edge -->
+<g fill="#c9a84c" opacity="0.35">
+  <circle cx="4" cy="45" r="2"/><circle cx="4" cy="90" r="1.5"/>
+  <circle cx="4" cy="135" r="2"/><circle cx="4" cy="180" r="1.5"/>
+  <circle cx="4" cy="225" r="2"/><circle cx="4" cy="270" r="1.5"/>
+  <circle cx="4" cy="315" r="2"/><circle cx="4" cy="360" r="1.5"/>
+  <circle cx="4" cy="405" r="2"/><circle cx="4" cy="450" r="1.5"/>
+  <circle cx="4" cy="495" r="2"/><circle cx="4" cy="540" r="1.5"/>
+  <circle cx="4" cy="585" r="2"/><circle cx="4" cy="630" r="1.5"/>
+  <circle cx="4" cy="675" r="2"/><circle cx="4" cy="720" r="1.5"/>
+  <circle cx="4" cy="765" r="2"/><circle cx="4" cy="810" r="1.5"/>
+  <circle cx="4" cy="855" r="2"/>
+</g>
+
+</svg>
+    <div class="globe fu0">
+      <svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+        <defs>
+          <clipPath id="circleClip">
+            <circle cx="60" cy="60" r="52"/>
+          </clipPath>
+          <filter id="flagGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <radialGradient id="flagShine" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#fff" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="0.25"/>
+          </radialGradient>
+          <!-- Gold ring gradient -->
+          <linearGradient id="ringGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffe8a0"/>
+            <stop offset="30%" stop-color="#c9a84c"/>
+            <stop offset="60%" stop-color="#ffe8a0"/>
+            <stop offset="100%" stop-color="#8a5010"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer glow ring -->
+        <circle cx="60" cy="60" r="58" fill="none" stroke="#c9a84c" stroke-width="1" opacity="0.3" filter="url(#flagGlow)"/>
+        <!-- Flag background red -->
+        <rect x="8" y="8" width="104" height="104" rx="52" ry="52" fill="#da251d" clip-path="url(#circleClip)"/>
+        <!-- Gold star ? 5 pointed, centered -->
+        <polygon points="60,22 66.5,42 88,42 71,54 77.5,74 60,62 42.5,74 49,54 32,42 53.5,42"
+                 fill="#ffff00" clip-path="url(#circleClip)" filter="url(#flagGlow)"/>
+        <!-- Shine overlay -->
+        <circle cx="60" cy="60" r="52" fill="url(#flagShine)" clip-path="url(#circleClip)"/>
+        <!-- Gold border ring ? main -->
+        <circle cx="60" cy="60" r="54" fill="none" stroke="url(#ringGold)" stroke-width="5"/>
+        <!-- Inner thin ring -->
+        <circle cx="60" cy="60" r="51" fill="none" stroke="#ffe8a0" stroke-width="1" opacity="0.4"/>
+        <!-- Outer thin ring -->
+        <circle cx="60" cy="60" r="57" fill="none" stroke="#8a5010" stroke-width="1" opacity="0.5"/>
+        <!-- Decorative tick marks around ring (24 ticks) -->
+        <g stroke="#c9a84c" stroke-width="1.5" opacity="0.5">
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(0,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(15,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(30,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(45,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(60,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(75,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(90,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(105,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(120,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(135,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(150,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(165,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(180,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(195,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(210,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(225,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(240,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(255,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(270,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(285,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(300,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(315,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="9" transform="rotate(330,60,60)"/>
+          <line x1="60" y1="3" x2="60" y2="7" transform="rotate(345,60,60)"/>
+        </g>
+        <!-- 4 corner ornament dots on ring -->
+        <circle cx="60" cy="5" r="2.5" fill="#ffe8a0" opacity="0.8"/>
+        <circle cx="115" cy="60" r="2.5" fill="#ffe8a0" opacity="0.8"/>
+        <circle cx="60" cy="115" r="2.5" fill="#ffe8a0" opacity="0.8"/>
+        <circle cx="5" cy="60" r="2.5" fill="#ffe8a0" opacity="0.8"/>
+      </svg>
+    </div>
+    <h1 class="htitle fu1">TEMPORAL<br>ODYSSEY</h1>
+    <div class="hsub fu1">Cu&#7897;c H&#224;nh Tr&#236;nh Xuy&#234;n Th&#7901;i Gian</div>
+    <div class="hdiv fu2"></div>
+    <p class="hdesc fu2">M&#7895;i con &#273;&#432;&#7901;ng c&#243; <em>c&#225;ch ch&#417;i, &#273;&#7897; kh&#243; v&#224; ph&#7847;n th&#432;&#7903;ng ri&#234;ng.</em></p>
+    <div class="hbtns fu3">
+      <div class="intro-btn-wrap" id="intro-btn-wrap">
+        <button class="btn-ghost intro-trigger" onmouseenter="showIntro()" onmouseleave="hideIntro()" ontouchstart="toggleIntro()" type="button">&#128218; Gi&#7899;i thi&#7879;u tr&#242; ch&#417;i</button>
+        <div class="intro-popup" id="intro-popup">
+          <div class="intro-popup-title">&#128218; Temporal Odyssey l&#224; g&#236;?</div>
+          <p>&#7912;ng d&#7909;ng h&#7885;c l&#7883;ch s&#7917; Vi&#7879;t Nam qua <strong>tr&#242; ch&#417;i t&#432;&#417;ng t&#225;c</strong>. Ch&#7885;n m&#7897;t trong ba h&#224;nh tr&#236;nh:</p>
+          <ul>
+            <li>&#128218; <strong>Huy&#7873;n Tho&#7841;i</strong> &#8211; k&#7875; chuy&#7879;n ch&#7885;n nh&#225;nh, ph&#249; h&#7907;p ng&#432;&#7901;i m&#7899;i</li>
+            <li>&#9876; <strong>Chi&#7871;n Tr&#7853;n</strong> &#8211; quiz t&#7889;c &#273;&#7897; c&#243; &#273;&#7871;m gi&#7901;</li>
+            <li>&#127983; <strong>Tri&#7873;u &#272;&#7841;i</strong> &#8211; s&#7855;p x&#7871;p timeline l&#7883;ch s&#7917;</li>
+          </ul>
+          <p>M&#7895;i s&#7921; ki&#7879;n c&#243; <em>video minh h&#7885;a, c&#226;u h&#7887;i v&#224; ph&#7847;n th&#432;&#7903;ng huy hi&#7879;u</em> ri&#234;ng. Ho&#224;n th&#224;nh &#273;&#7911; b&#7843;n &#273;&#7891; m&#7903; kh&#243;a ch&#7911; &#273;&#7873; m&#7899;i!</p>
+        </div>
+      </div>
+      <button class="btn-main" onclick="go('catselect','')">&#128640; &nbsp;B&#7854;T &#272;&#7846;U H&#192;NH TR&#204;NH</button>
+    </div>
+  </div>
+
+  <!-- CATS moved to s-catselect -->
+  <div class="cats fu4" style="display:none">
+    <div class="cat" data-cat="myth" onclick="go('map','myth')">
+      <div class="cat-img">
+        <div class="cat-img-ov"></div>
+        <div class="cat-em">&#128218;</div>
+      </div>
+      <div class="cat-meta">
+        <span>&#9733; D&#7877;</span><span>&#128214; K&#7875; Chuy&#7879;n</span>
+      </div>
+      <div class="cat-foot">
+        <div class="cat-name">Huy&#7873;n Tho&#7841;i</div>
+        <div class="cat-pill">Kh&#225;m Ph&#225;</div>
+      </div>
+    </div>
+    <div class="cat" data-cat="battle" onclick="go('map','battle')">
+      <div class="cat-img">
+        <div class="cat-img-ov"></div>
+        <div class="cat-em">&#9876;</div>
+      </div>
+      <div class="cat-meta">
+        <span>&#9876; V&#7915;a</span><span>&#9200; T&#7889;c &#272;&#7897;</span>
+      </div>
+      <div class="cat-foot">
+        <div class="cat-name">Chi&#7871;n Tr&#7853;n</div>
+        <div class="cat-pill">Chi&#7871;n Tr&#7853;n</div>
+      </div>
+    </div>
+    <div class="cat" data-cat="dynasty" onclick="go('map','dynasty')">
+      <div class="cat-img">
+        <div class="cat-img-ov"></div>
+        <div class="cat-em">&#127983;</div>
+      </div>
+      <div class="cat-meta">
+        <span>&#128293; Kh&#243;</span><span>&#128197; Timeline</span>
+      </div>
+      <div class="cat-foot">
+        <div class="cat-name">Tri&#7873;u &#272;&#7841;i</div>
+        <div class="cat-pill">Kh&#225;m Ph&#225;</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ---------------------------------------
+     MAP
+--------------------------------------- -->
+<div id="s-map" class="screen">
+  <div class="mapbar">
+    <div class="mapbar-left">
+      <div class="back-btn" onclick="go('landing','')">&#9664;</div>
+      <div class="mapbar-title" id="map-title">&#9876; Chi&#7871;n Tr&#7853;n</div>
+    </div>
+    <div class="stat-row">
+      <div class="chip">&#9733; <span id="xp-disp">120</span> XP</div>
+      <div class="chip">&#127918; <span id="free-disp">3</span></div>
+    </div>
+  </div>
+
+  <!-- DIFFICULTY BANNER (hidden) -->
+  <div class="diff-banner" id="diff-banner" style="display:none">
+    <div class="diff-icon" id="diff-icon">&#9876;</div>
+    <div class="diff-info">
+      <strong id="diff-name">CHI&#7870;N TR&#7852;N &#8211; &#272;&#7896; KH&#211;: TRUNG B&#204;NH</strong>
+      <span id="diff-desc">Quiz t&#7889;c &#273;&#7897; c&#243; &#273;&#7871;m gi&#7901; &#8211; tr&#7843; l&#7901;i nhanh &#273;&#7875; nh&#7853;n &#273;i&#7875;m x2!</span>
+    </div>
+  </div>
+
+  <!-- REWARD BADGES -->
+  <div class="reward-section" id="reward-section">
+    <div class="reward-ttl" id="reward-ttl">&#127942; HUY HI&#7878;U CHI&#7870;N TR&#7852;N</div>
+    <div class="badges-row" id="badges-row"><!-- filled by JS --></div>
+  </div>
+
+  <div class="path-map-wrap" id="path-map-wrap">
+    <div class="path-map-viewport" id="path-viewport">
+      <div class="path-map-canvas" id="path-canvas"><!-- filled by JS --></div>
+      <button class="path-arrow path-arrow-l" id="parr-l" onclick="scrollPath(-1)" disabled>&#9664;</button>
+      <button class="path-arrow path-arrow-r" id="parr-r" onclick="scrollPath(1)">&#9654;</button>
+    </div>
+  </div>
+  <!-- Arrow navigation -->
+  <div class="path-nav" id="path-nav">
+    <button class="path-nav-btn" id="path-prev" onclick="pathPage(-1)" disabled>&#9664;</button>
+    <div class="path-nav-counter" id="path-counter">1 / 1</div>
+    <button class="path-nav-btn" id="path-next" onclick="pathPage(1)">&#9654;</button>
+  </div>
+
+  <div class="bnav">
+    <div class="bni on"><div class="bni-ic">&#128506;</div><div class="bni-lb">B&#7843;n &#272;&#7891;</div></div>
+    <div class="bni" onclick="go('journal',curCat)"><div class="bni-ic">&#128214;</div><div class="bni-lb">Nh&#7853;t K&#253;</div></div>
+    <div class="bni" onclick="go('pay','')"><div class="bni-ic">&#11088;</div><div class="bni-lb">N&#226;ng C&#7845;p</div></div>
+  </div>
+</div>
+
+<!-- ---------------------------------------
+     EVENT DETAIL
+--------------------------------------- -->
+<div id="s-event" class="screen">
+  <div class="mapbar">
+    <div class="mapbar-left">
+      <div class="back-btn" id="ev-back" onclick="">&#9664;</div>
+      <div class="mapbar-title" id="ev-bar-title">S&#7921; Ki&#7879;n</div>
+    </div>
+    <div style="font-size:10px;letter-spacing:1px;opacity:.6" id="ev-bar-mode"></div>
+  </div>
+
+  <div class="evhero">
+    <div class="evhbg" id="evhbg"></div>
+    <div class="evhov"></div>
+    <div class="evhin">
+      <div class="evhem" id="evhem">&#9876;</div>
+      <div class="evhtitle" id="evhtitle">Tr&#7853;n B&#7841;ch &#272;&#7857;ng</div>
+      <div class="evhyr" id="evhyr">938 SCN</div>
+    </div>
+  </div>
+
+  <div class="evbody" id="evbody"><!-- filled by JS --></div>
+
+  <div class="bnav">
+    <div class="bni" id="ev-nav-back" onclick="go('map',curCat)"><div class="bni-ic">&#128506;</div><div class="bni-lb">B&#7843;n &#272;&#7891;</div></div>
+    <div class="bni" onclick="go('journal',curCat)"><div class="bni-ic">&#128214;</div><div class="bni-lb">Nh&#7853;t K&#253;</div></div>
+    <div class="bni" onclick="go('pay','')"><div class="bni-ic">&#11088;</div><div class="bni-lb">N&#226;ng C&#7845;p</div></div>
+  </div>
+</div>
+
+<!-- ---------------------------------------
+     PAYWALL
+--------------------------------------- -->
+<div id="s-pay" class="screen">
+  <div class="mapbar">
+    <div class="mapbar-left">
+      <div class="back-btn" style="color:var(--gold)" onclick="go('map',curCat)">&#8249;</div>
+      <div class="mapbar-title" style="color:var(--gold2)">Nâng Cấp Hành Trình</div>
+    </div><div></div>
+  </div>
+  <div class="pay-scroll-body">
+    <div class="pw-icon">🏆</div>
+    <div class="pw-title" id="pw-title-text">Nâng Cấp Hành Trình</div>
+    <p class="pw-desc" id="pw-desc-text">Bạn đã dùng hết <strong style="color:var(--gold)">5 lượt miễn phí</strong>.<br>Dùng XP hoặc nâng cấp để tiếp tục!</p>
+    <!-- XP REDEEM -->
+    <div class="xp-redeem-box" id="xp-redeem-box">
+      <div class="xp-redeem-title">⚡ Dùng XP để mở khóa</div>
+      <div class="xp-redeem-row">
+        <div class="xp-redeem-opt" onclick="redeemXP(50)">
+          <div class="xp-cost">50 XP</div>
+          <div class="xp-reward">+3 lượt chơi</div>
+        </div>
+        <div class="xp-redeem-opt featured" onclick="redeemXP(100)">
+          <div class="xp-cost">100 XP</div>
+          <div class="xp-reward">+8 lượt chơi</div>
+          <div class="xp-badge">Tốt nhất</div>
+        </div>
+        <div class="xp-redeem-opt" onclick="redeemXP(200)">
+          <div class="xp-cost">200 XP</div>
+          <div class="xp-reward">Không giới hạn 24h</div>
+        </div>
+      </div>
+      <div class="xp-current">XP hiện tại: <strong id="pw-xp-display">120</strong></div>
+    </div>
+    <div class="pw-divider">— hoặc nâng cấp gói —</div>
+    <div class="plans">
+      <div class="plan feat" onclick="buy('vip')">
+        <div class="plan-ribbon">PHỔ BIẾN NHẤT</div>
+        <div class="plan-name">⚔️ Chiến Binh Thời Gian</div>
+        <div class="plan-price">49.000 <em>VNĐ / tháng</em></div>
+        <div class="plan-feats">
+          <div><span class="fy">✓</span>Toàn bộ 3 danh mục · 50+ sự kiện</div>
+          <div><span class="fy">✓</span>Video AI chất lượng cao</div>
+          <div><span class="fy">✓</span>Tất cả huy hiệu</div>
+          <div><span class="fy">✓</span>Bảng xếp hạng toàn quốc</div>
+          <div><span class="fy">✓</span>Không quảng cáo</div>
+        </div>
+      </div>
+      <div class="plan basic" onclick="buy('basic')">
+        <div class="plan-name">🔍 Người Khám Phá</div>
+        <div class="plan-price">19.000 <em>VNĐ / tháng</em></div>
+        <div class="plan-feats">
+          <div><span class="fy">✓</span>Chọn 1 danh mục · 20 sự kiện</div>
+          <div><span class="fy">✓</span>Video cơ bản</div>
+          <div><span class="fn">✕</span><span style="color:#4a3030">Không có bảng xếp hạng</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div id="vmodal">
+  <div class="vmod">
+    <button class="vmod-x" onclick="closeVid()">?</button>
+    <div class="vmod-title" id="vmod-ttl">Video Lịch Sử</div>
+    <div id="vmod-player">
+      <div class="vsim" id="vsim-fallback">
+        <div class="vsim-txt" id="vsim-txt">Đang tải...</div>
+        <div class="vsim-bar" id="vsim-bar"></div>
+      </div>
+    </div>
+    <div class="vmod-note">Nguồn: Nhóm phát triển Temporal Odyssey</div>
+  </div>
+</div>
+
+<!-- --- PAYMENT DEMO SCREEN --- -->
+<div id="s-payment" class="screen">
+  <div class="mapbar" style="background:rgba(0,0,0,.6)">
+    <div class="mapbar-left">
+      <div class="back-btn" style="color:var(--gold)" onclick="go('pay','')">&#8249;</div>
+      <div class="mapbar-title" style="color:var(--gold2)" id="pay-plan-title">Thanh Toán</div>
+    </div>
+  </div>
+  <div class="payment-body">
+    <div class="pay-hero">
+      <div class="pay-hero-icon">⚔️</div>
+      <div class="pay-hero-name" id="pay-name">Chiến Binh Thời Gian</div>
+      <div class="pay-hero-price" id="pay-price">49.000 VNĐ / tháng</div>
+    </div>
+    <div class="pay-form-card">
+      <div class="pay-section-title">Thông tin thanh toán</div>
+      <div class="pay-field">
+        <label class="pay-label">Số thẻ</label>
+        <div class="pay-input-wrap">
+          <input type="text" class="pay-input" id="pay-card" placeholder="1234 5678 9012 3456" maxlength="19"
+            oninput="formatCard(this)">
+          <span class="pay-card-icon">💳</span>
+        </div>
+      </div>
+      <div class="pay-row">
+        <div class="pay-field">
+          <label class="pay-label">Hạn sử dụng</label>
+          <input type="text" class="pay-input" id="pay-exp" placeholder="MM/YY" maxlength="5"
+            oninput="formatExp(this)">
+        </div>
+        <div class="pay-field">
+          <label class="pay-label">CVV</label>
+          <input type="text" class="pay-input" id="pay-cvv" placeholder="123" maxlength="3"
+            oninput="this.value=this.value.replace(/\D/g,'')">
+        </div>
+      </div>
+      <div class="pay-field">
+        <label class="pay-label">Tên chủ thẻ</label>
+        <input type="text" class="pay-input" id="pay-name-input" placeholder="NGUYEN VAN A">
+      </div>
+      <div class="pay-demo-note">
+        🧪 Demo — nhập bất kỳ thông tin để thử nghiệm
+      </div>
+      <button class="pay-confirm-btn" onclick="confirmPayment()" id="pay-confirm-btn">
+        ✓ Xác nhận thanh toán
+      </button>
+      <div class="pay-secure">🔒 Thanh toán bảo mật · SSL 256-bit</div>
+    </div>
+    <div class="pay-success" id="pay-success" style="display:none">
+      <div class="pay-success-icon">🎉</div>
+      <div class="pay-success-title">Thanh toán thành công!</div>
+      <div class="pay-success-sub">Hành trình của bạn đã được mở khóa</div>
+      <button class="pay-start-btn" onclick="activatePlan()">▶ Bắt đầu ngay</button>
+    </div>
+  </div>
+</div>
+
+<!-- --- ADMIN SCREEN --- -->
+<div class="screen" id="s-admin" style="background:var(--deep)">
+  <div class="mapbar">
+    <div class="mapbar-left">
+      <div class="mapbar-title" style="color:var(--gold)">🛡️ QUẢN TRỊ HỆ THỐNG</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-ghost" onclick="go('landing','')" style="font-size:14px;padding:5px 15px">Về trang chủ</button>
+      <button class="btn-ghost" onclick="handleLogout()" style="font-size:14px;padding:5px 15px;color:#f08090;border-color:#f08090">Đăng xuất</button>
+    </div>
+  </div>
+  <div style="max-width:900px;width:100%;margin:40px auto;padding:0 20px;color:var(--parch)">
+    <h2 style="font-family:var(--ui-font);font-weight:bold;color:var(--gold);margin-bottom:20px">Danh sách người chơi</h2>
+    <div id="admin-user-list" style="background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.2);padding:20px;border-radius:8px;overflow-x:auto"></div>
+    <div style="margin-top:20px;text-align:center">
+      <button class="btn-main" onclick="adminClearAllData()" style="background:linear-gradient(135deg,#7a0810,#b01520,#7a0810)">⚠️ Xóa toàn bộ dữ liệu người chơi</button>
+    </div>
+  </div>
+</div>
+
+<!-- --- QUIZ OVERLAY --- -->
+<div id="quiz-overlay" class="quiz-overlay" onclick="if(event.target===this)closeQuiz()">
+  <div class="quiz-box">
+    <div class="quiz-header">
+      <h3 id="quiz-title">📝 Kiểm Tra Kiến Thức</h3>
+      <button class="quiz-close" onclick="closeQuiz()">×</button>
+    </div>
+    <div id="quiz-content">
+      <div class="quiz-loading"><div class="spinner"></div>Đang tải câu hỏi...</div>
+    </div>
+  </div>
+</div>
+
+<!-- --- CHATBOT --- -->
+<div id="chatbot-btn" title="Hỏi đáp lịch sử AI" role="button" tabindex="0">
+  <span style="font-size:16px;font-weight:700;color:var(--gold)">AI</span>
+</div>
+<div id="chatbot-modal" class="chatbot-modal" aria-hidden="true">
+  <div class="chatbot-header">
+    <div class="chatbot-title">Trợ Lý Lịch Sử AI</div>
+    <button type="button" class="chatbot-close">×</button>
+  </div>
+  <div class="chatbot-messages" id="chatbot-msgs"></div>
+  <div class="chatbot-input-row">
+    <input type="text" id="chatbot-input" class="chatbot-input"
+      placeholder="Hỏi về lịch sử Việt Nam..." maxlength="500">
+    <button type="button" class="chatbot-send">&#10148;</button>
+  </div>
+</div>
+
+<script defer src="./static-pages.js?v=ghpages-1"></script>
+<script defer src="./js/app.js?v=chatbot-stable1"></script>
+<script defer src="./cleanup.js?v=chatbot-stable1"></script>
+<script defer src="./js/catselect-polish.js?v=cattext-1"></script>
+</body>
+</html>
