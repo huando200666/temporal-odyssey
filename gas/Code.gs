@@ -394,14 +394,16 @@ function handleChat_(payload) {
   var message = String(payload.message || '').trim();
   if (!message) return { ok: false, status: 400, error: 'Thiếu nội dung câu hỏi.' };
 
-  var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  var props = PropertiesService.getScriptProperties();
+  var apiKey = String(props.getProperty('GEMINI_API_KEY') || '').trim();
   if (!apiKey) {
     return { ok: false, fallback: true, error: 'Chưa cấu hình GEMINI_API_KEY.' };
   }
 
-  var model = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-2.0-flash';
-  var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+  var configuredModel = String(props.getProperty('GEMINI_MODEL') || '').trim();
+  var models = configuredModel
+    ? [configuredModel]
+    : ['gemini-2.5-flash', 'gemma-3-4b-it', 'gemini-2.0-flash'];
 
   var body = {
     contents: [{
@@ -413,31 +415,45 @@ function handleChat_(payload) {
     }]
   };
 
-  var res = UrlFetchApp.fetch(endpoint, {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify(body),
-    muteHttpExceptions: true
-  });
+  var lastError = '';
+  for (var i = 0; i < models.length; i++) {
+    var model = models[i];
+    var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+      encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
 
-  if (res.getResponseCode() !== 200) {
-    return { ok: false, fallback: true, error: 'Lỗi gọi Gemini API (' + res.getResponseCode() + ')' };
+    var res = UrlFetchApp.fetch(endpoint, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(body),
+      muteHttpExceptions: true
+    });
+
+    var code = res.getResponseCode();
+    if (code === 200) {
+      var parsed = JSON.parse(res.getContentText());
+      var reply = parsed &&
+        parsed.candidates &&
+        parsed.candidates[0] &&
+        parsed.candidates[0].content &&
+        parsed.candidates[0].content.parts &&
+        parsed.candidates[0].content.parts[0] &&
+        parsed.candidates[0].content.parts[0].text;
+      if (reply) {
+        return { ok: true, data: { reply: String(reply).trim(), model: model } };
+      }
+      lastError = model + ': phản hồi rỗng';
+      continue;
+    }
+
+    var detail = '';
+    try {
+      var errJson = JSON.parse(res.getContentText());
+      detail = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : '';
+    } catch (_) {}
+    lastError = model + ' (' + code + ')' + (detail ? ': ' + detail : '');
   }
 
-  var parsed = JSON.parse(res.getContentText());
-  var reply = parsed &&
-    parsed.candidates &&
-    parsed.candidates[0] &&
-    parsed.candidates[0].content &&
-    parsed.candidates[0].content.parts &&
-    parsed.candidates[0].content.parts[0] &&
-    parsed.candidates[0].content.parts[0].text;
-
-  if (!reply) {
-    return { ok: false, fallback: true, error: 'Không nhận được nội dung từ Gemini.' };
-  }
-
-  return { ok: true, data: { reply: String(reply).trim() } };
+  return { ok: false, fallback: true, error: 'Lỗi gọi Gemini API — ' + lastError };
 }
 
 /* ==================== INTERNAL HELPERS ==================== */
