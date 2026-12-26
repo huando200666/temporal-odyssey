@@ -174,7 +174,7 @@
 /* ── FIX: Chatbot icon smaller & repositioned ── */
 @media(max-width:600px){
   #chatbot-btn{
-    width:36px !important;height:36px !important;
+    width:32px !important;height:32px !important;
     bottom:68px !important;left:8px !important;
     opacity:0.65 !important;
     z-index:19 !important; /* below bottom nav z-index:20 */

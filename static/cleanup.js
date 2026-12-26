@@ -432,8 +432,8 @@
       chatbotButton.style.setProperty('top', 'auto', 'important');
       chatbotButton.style.setProperty('right', 'auto', 'important');
       chatbotButton.style.setProperty('bottom', isCompact ? 'calc(var(--mobile-bottomnav-h, 72px) + env(safe-area-inset-bottom, 0px) + 12px)' : '72px', 'important');
-      chatbotButton.style.setProperty('width', isCompact ? '54px' : '62px', 'important');
-      chatbotButton.style.setProperty('height', isCompact ? '54px' : '62px', 'important');
+      chatbotButton.style.setProperty('width', isCompact ? '32px' : '42px', 'important');
+      chatbotButton.style.setProperty('height', isCompact ? '32px' : '42px', 'important');
       chatbotButton.style.setProperty('z-index', '2147483000', 'important');
       chatbotButton.style.setProperty('touch-action', 'manipulation', 'important');
       chatbotButton.style.setProperty('user-select', 'none', 'important');
