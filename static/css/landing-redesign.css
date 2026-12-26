@@ -21,8 +21,9 @@
   position: fixed !important;
   inset: 0 !important;
   width: 100% !important;
+  height: 100vh !important;
   height: 100dvh !important;
-  min-height: 100vh !important;
+  min-height: 0 !important;
   overflow: hidden !important;
   display: none;
   flex-direction: column !important;
@@ -305,25 +306,32 @@
   position: relative !important;
   z-index: 4 !important;
   flex: 1 1 auto !important;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  justify-content: center !important;
+  justify-content: flex-start !important;
   padding: 12px 20px 64px !important;
   background: none !important;
   text-align: center !important;
 }
 
 /* ── Rotating Dong Son Time Portal ── */
-.time-portal {
-  position: absolute;
+#s-landing .hero > .time-portal {
+  /* Legacy hero rules must not put this decoration in the flex flow. */
+  position: absolute !important;
   left: 50%;
-  top: 43%;
-  width: clamp(310px, 42vw, 560px);
-  height: clamp(310px, 42vw, 560px);
+  top: calc(50% - 26px);
+  width: min(560px, 86vw, 80dvh);
+  height: min(560px, 86vw, 80dvh);
   transform: translate(calc(-50% + var(--px, 0px) * -0.4), calc(-50% + var(--py, 0px) * -0.4));
   pointer-events: none;
-  z-index: 1;
+  z-index: 1 !important;
   will-change: transform;
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
 }
@@ -377,18 +385,21 @@
 }
 
 /* ── Center Lockup (Emblem, Title, Subtitle, Lead, Buttons) ── */
-.landing-lockup {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 3;
+#s-landing .hero > .landing-lockup {
+  position: relative !important;
+  left: auto;
+  top: auto;
+  transform: none;
+  z-index: 3 !important;
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   max-width: 560px;
-  width: min(560px, calc(100% - 40px));
+  width: min(560px, 100%);
+  /* Auto margins center when space allows and keep short screens scrollable. */
+  margin-block: auto;
   padding-top: 8px;
 }
 
@@ -693,7 +704,7 @@
 
 #s-landing.is-portal-opening .landing-lockup {
   opacity: 0;
-  transform: translate(-50%, -50%) scale(1.06);
+  transform: scale(1.06);
   transition: opacity 0.32s ease, transform 0.38s ease;
 }
 
@@ -730,8 +741,8 @@ body.portal-warping .portal-warp {
     padding: clamp(22px, 5vh, 52px) 18px 20px !important;
   }
 
-  .time-portal {
-    top: 30%;
+  #s-landing .hero > .time-portal {
+    top: 50%;
     width: min(86vw, 420px);
     height: min(86vw, 420px);
   }
@@ -799,8 +810,8 @@ body.portal-warping .portal-warp {
     padding: 18px 14px 16px !important;
   }
 
-  .time-portal {
-    top: 25%;
+  #s-landing .hero > .time-portal {
+    top: 50%;
     width: min(84vw, 310px);
     height: min(84vw, 310px);
   }
@@ -850,6 +861,52 @@ body.portal-warping .portal-warp {
   #s-landing .intro-popup {
     bottom: auto !important;
     top: calc(100% + 10px) !important;
+  }
+}
+
+/* Keep both actions visible on short landscape screens. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #s-landing .hero {
+    padding: 8px 14px !important;
+  }
+
+  .landing-emblem-wrap {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 4px;
+  }
+
+  #s-landing .htitle {
+    font-size: 28px !important;
+  }
+
+  #s-landing .hsub {
+    font-size: 13px !important;
+    margin: 4px 0 !important;
+  }
+
+  #s-landing .hdiv {
+    margin: 2px auto 4px !important;
+  }
+
+  #s-landing .hdesc {
+    font-size: 12px !important;
+    margin-bottom: 6px !important;
+  }
+
+  #s-landing .hbtns {
+    gap: 6px !important;
+  }
+
+  #s-landing .btn-start-journey {
+    min-height: 44px !important;
+    font-size: 14px !important;
+  }
+
+  #s-landing .intro-trigger {
+    min-height: 32px !important;
+    padding: 4px 16px !important;
+    font-size: 12px !important;
   }
 }
 

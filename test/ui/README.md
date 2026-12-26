@@ -10,6 +10,7 @@ Use Python 3 and Node.js. Browser tests need Playwright and a Chromium installat
 
 ```sh
 node test/ui/journey-smoke.cjs
+node test/ui/landing-smoke.cjs
 node test/ui/pages-smoke.cjs
 node test/ui/gas-progress.cjs
 python test/ui/profile_projection_test.py
@@ -26,6 +27,8 @@ python -m py_compile main.py auth.py database.py schemas.py
 - Backend projection executed with an isolated query double, including completion older than the 60-entry preview and a later replay. Python dependencies for a live FastAPI integration run are not installed in this workspace; no real backend integration is claimed by these tests.
 
 Screenshots are written to the ignored `_shots_journey/` directory. Asset files and generation prompts are documented in [ASSETS.md](../../static/assets/images/legends/ASSETS.md).
+
+The landing regression checks centered content and visible start/introduction buttons at eight desktop, tablet, phone and landscape sizes, with normal and reduced motion. It also checks start navigation and scrolling on a very short viewport. Its screenshots are saved in `_shots_landing/`.
 
 ## GitHub Pages
 
