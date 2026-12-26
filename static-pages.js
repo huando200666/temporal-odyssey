@@ -14,7 +14,7 @@
   var USER_KEY = 'temporal_currentUser';
 
   // Dán URL Web App của Google Apps Script (kết thúc bằng /exec) vào đây:
-  var DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycby8MeM3zr9KK72K7tnO-cEnLszw7s6qF28NTqHPLScfdhSm7u4-0BezjyEHO0_g1Pxlfg/exec';
+  var DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwfqbmg3ha_k4KTZGD2b7vnOILHks5pmwlAsnQwutxnDM60t3by-pHizYN87EKNgn4_NA/exec';
 
   function getGasUrl() {
     var fromWindow = (typeof window.GAS_API_URL === 'string') ? window.GAS_API_URL.trim() : '';
