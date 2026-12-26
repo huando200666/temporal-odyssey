@@ -1887,8 +1887,8 @@ function switchAuth(mode) {
 
 // [REMOVED] duplicate checkAuth #1
 
-const DEMO_USER = '';
-const DEMO_PASS = '';
+const DEMO_USER = 'datascience';
+const DEMO_PASS = 'uneti';
 const USERS_STORAGE_KEY = 'temporal_users';
 const CURRENT_USER_STORAGE_KEY = 'temporal_currentUser';
 

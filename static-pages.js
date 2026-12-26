@@ -188,7 +188,11 @@
       }
       if (apiPath === '/api/login' && method === 'POST') {
         // Returning JSON without access_token triggers app.js localStorage fallback cleanly
-        return Promise.resolve(jsonResponse({ ok: false, local: true }, 200));
+        return Promise.resolve(jsonResponse({
+          ok: false,
+          local: true,
+          detail: 'Sai tên đăng nhập hoặc mật khẩu. Dùng tài khoản demo (datascience / uneti) hoặc chuyển sang tab Đăng ký.'
+        }, 200));
       }
       if (apiPath.indexOf('/api/quiz/') === 0 && apiPath !== '/api/quiz/check' && method === 'GET') {
         var eventId = decodeURIComponent(apiPath.slice('/api/quiz/'.length));
