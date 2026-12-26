@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="/static/runtime-config.js"></script>
+<script src="/static/js/hosting.js"></script>
 <title>Temporal Odyssey — Hành Trình Xuyên Lịch Sử Việt Nam</title>
 <meta name="description" content="Temporal Odyssey — Game học lịch sử Việt Nam qua trải nghiệm tương tác. Khám phá truyền thuyết, chiến trận và triều đại qua quiz, sự kiện và AI chatbot.">
 <link rel="canonical" href="https://www.temporal-odyssey.com.vn/">
@@ -64,6 +66,7 @@
 <link rel="stylesheet" href="/static/css/event-redesign.css?v=event-v1">
 <link rel="stylesheet" href="/static/css/heritage-theme.css?v=heritage-v1">
 <link rel="stylesheet" href="/static/css/landing-redesign.css?v=landing-v1">
+<link rel="stylesheet" href="/static/css/journey-redesign.css?v=journey-v1">
 </head>
 <body>
 <div id="toast"></div>
@@ -221,6 +224,7 @@
 <!-- --- CAT SELECT SCREEN --- -->
 <div id="s-catselect" class="screen">
   <div class="topnav">
+    <button type="button" class="journey-back" onclick="go('landing','')" aria-label="Quay lại trang chủ">←</button>
     <div class="tnbrand" onclick="go('landing','')" style="cursor:pointer">&#9733; TEMPORAL ODYSSEY</div>
     <div style="font-size:13px;color:var(--warm);letter-spacing:1px">Ch&#7885;n h&#224;nh tr&#236;nh</div>
   </div>
@@ -1432,7 +1436,7 @@
 <div id="s-map" class="screen">
   <div class="mapbar">
     <div class="mapbar-left">
-      <div class="back-btn" onclick="go('landing','')">&#9664;</div>
+      <button type="button" class="back-btn" onclick="go('catselect','')" aria-label="Quay lại chọn hành trình">&#9664;</button>
       <div class="mapbar-title" id="map-title">&#9876; Chi&#7871;n Tr&#7853;n</div>
     </div>
     <div class="stat-row">
@@ -1457,11 +1461,16 @@
   </div>
 
   <div class="path-map-wrap" id="path-map-wrap">
-    <div class="path-map-viewport" id="path-viewport">
-      <div class="path-map-canvas" id="path-canvas"><!-- filled by JS --></div>
-      <button class="path-arrow path-arrow-l" id="parr-l" onclick="scrollPath(-1)" disabled>&#9664;</button>
-      <button class="path-arrow path-arrow-r" id="parr-r" onclick="scrollPath(1)">&#9654;</button>
+    <div class="legend-toolbar">
+      <div><span class="legend-eyebrow">HÀNH TRÌNH NGUỒN CỘI</span><span id="legend-progress" aria-live="polite"></span></div>
+      <div class="legend-tools"><button type="button" id="legend-center">Về màn hiện tại</button><button type="button" id="legend-motion" aria-pressed="false">Hiệu ứng: đầy đủ</button></div>
     </div>
+    <div class="path-map-viewport" id="path-viewport" tabindex="0" role="region" aria-label="Bản đồ hành trình. Vuốt, kéo hoặc dùng phím mũi tên để khám phá.">
+      <div class="path-map-canvas" id="path-canvas"><!-- filled by JS --></div>
+    </div>
+    <button class="path-arrow path-arrow-l" id="parr-l" onclick="scrollPath(-1)" aria-label="Di chuyển bản đồ sang trái" disabled>&#9664;</button>
+    <button class="path-arrow path-arrow-r" id="parr-r" onclick="scrollPath(1)" aria-label="Di chuyển bản đồ sang phải">&#9654;</button>
+    <div class="legend-key" aria-label="Trạng thái màn chơi"><span class="key-done">Đã hoàn thành</span><span class="key-current">Đang chơi</span><span class="key-open">Có thể chơi</span><span class="key-locked">Chưa mở khóa</span></div>
   </div>
   <!-- Arrow navigation -->
   <div class="path-nav" id="path-nav">
@@ -1470,12 +1479,23 @@
     <button class="path-nav-btn" id="path-next" onclick="pathPage(1)">&#9654;</button>
   </div>
 
-  <div class="bnav">
-    <div class="bni on"><div class="bni-ic">&#128506;</div><div class="bni-lb">B&#7843;n &#272;&#7891;</div></div>
-    <div class="bni" onclick="go('journal',curCat)"><div class="bni-ic">&#128214;</div><div class="bni-lb">Nh&#7853;t K&#253;</div></div>
-    <div class="bni" onclick="go('pay','')"><div class="bni-ic">&#11088;</div><div class="bni-lb">N&#226;ng C&#7845;p</div></div>
-  </div>
+  <nav class="bnav" data-keep-art="true" aria-label="Điều hướng hành trình">
+    <button type="button" class="bni on" aria-current="page"><span class="bni-ic"></span><span class="bni-lb">Bản Đồ</span></button>
+    <button type="button" class="bni" onclick="go('journal',curCat)"><span class="bni-ic"></span><span class="bni-lb">Nhật Ký</span></button>
+    <button type="button" class="bni" onclick="go('pay','')"><span class="bni-ic"></span><span class="bni-lb">Nâng Cấp</span></button>
+  </nav>
 </div>
+
+<dialog id="legend-detail" class="legend-detail" data-keep-art="true" aria-labelledby="legend-detail-title" aria-describedby="legend-detail-story">
+  <button type="button" id="legend-close" class="legend-close" aria-label="Đóng thông tin màn">×</button>
+  <div class="legend-detail-art"></div>
+  <div id="legend-detail-status" class="legend-detail-status"></div>
+  <h2 id="legend-detail-title"></h2>
+  <p id="legend-detail-year" class="legend-detail-year"></p>
+  <p id="legend-detail-story" class="legend-detail-story"></p>
+  <button type="button" id="legend-start" class="heritage-action">Bắt đầu câu chuyện</button>
+  <p id="legend-detail-note" class="legend-detail-note"></p>
+</dialog>
 
 <!-- ---------------------------------------
      EVENT DETAIL
@@ -1697,5 +1717,6 @@
 <script defer src="/static/js/catselect-polish.js?v=cattext-1"></script>
 <script defer src="/static/js/auth-ui.js?v=auth-v1"></script>
 <script defer src="/static/js/landing-fx.js?v=landing-v1"></script>
+<script defer src="/static/js/journey-map.js?v=journey-v1"></script>
 </body>
 </html>

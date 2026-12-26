@@ -52,6 +52,7 @@ class ProfileResponse(BaseModel):
     is_admin: bool
     played: dict = {}
     journal: list = []
+    event_progress: dict = {}
 
 
 class ProfileUpdate(BaseModel):

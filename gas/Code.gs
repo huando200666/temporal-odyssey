@@ -242,7 +242,8 @@ function handleGetProfile_(ss, username) {
       free_left: found.user.free_left,
       is_admin: found.user.is_admin,
       played: found.user.played,
-      journal: getUserJournal_(ss, username, 60)
+      journal: getUserJournal_(ss, username, 60),
+      event_progress: getEventProgress_(ss, username)
     }
   };
 }
@@ -573,6 +574,18 @@ function appendJournal_(ss, username, entry) {
     String(entry.event_id || entry.eventId || ''),
     Number(entry.xp_delta || entry.xpDelta || 0)
   ]);
+}
+
+function getEventProgress_(ss, username) {
+  var rows = ss.getSheetByName(SHEET_JOURNAL).getDataRange().getValues();
+  var progress = {};
+  for (var i = rows.length - 1; i >= 1; i--) {
+    if (String(rows[i][1]) !== username || !rows[i][8]) continue;
+    var eid = String(rows[i][8]);
+    if (!progress[eid]) progress[eid] = { completed: false, lastType: String(rows[i][3]), time: String(rows[i][2]) };
+    if (String(rows[i][3]) === 'complete') progress[eid].completed = true;
+  }
+  return progress;
 }
 
 function getUserJournal_(ss, username, limit) {

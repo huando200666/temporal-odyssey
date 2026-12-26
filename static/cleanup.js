@@ -95,6 +95,7 @@
 
   function replaceWithIcon(selector, className) {
     document.querySelectorAll(selector).forEach(function (el) {
+      if (el.closest('[data-keep-art]')) return;
       var existing = el.querySelector(':scope > img.asset-icon');
       if (existing) {
         Array.from(el.childNodes).forEach(function (node) {
@@ -361,6 +362,7 @@
 
   function cleanChips() {
     document.querySelectorAll('.chip').forEach(function (chip) {
+      if (chip.closest('[data-keep-art]')) return;
       var span = chip.querySelector('span');
       if (!span) return;
       var suffix = /xp/i.test(chip.textContent) ? ' XP' : '';

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="#d5b25e">
+ <defs><pattern id="p" width="24" height="24" patternUnits="userSpaceOnUse"><path d="m0 0 12 18L24 0M0 24 12 6l12 18" stroke-width="1"/></pattern></defs>
+ <circle cx="200" cy="200" r="195" stroke-width="3"/><circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="173" stroke-width="12" stroke-dasharray="2 7"/><circle cx="200" cy="200" r="157" stroke-width="3"/><circle cx="200" cy="200" r="142"/><circle cx="200" cy="200" r="127" stroke-width="9" stroke-dasharray="1 6"/><circle cx="200" cy="200" r="111"/><circle cx="200" cy="200" r="95" stroke-width="3"/>
+ <path d="m200 111 12 51 33-39-15 49 48-16-40 33 51 11-51 12 40 33-48-15 15 48-33-40-12 51-11-51-33 40 16-48-49 15 39-33-51-12 51-11-39-33 49 16-16-49 33 39Z" fill="#d5b25e"/>
+ <g id="bird"><path d="m173 58 21-9 30 11-23 2-11 13-7-11-23 2 13-8Zm20-6 9 9m-13 2 1 12" stroke-width="2"/></g>
+ <use href="#bird" transform="rotate(45 200 200)"/><use href="#bird" transform="rotate(90 200 200)"/><use href="#bird" transform="rotate(135 200 200)"/><use href="#bird" transform="rotate(180 200 200)"/><use href="#bird" transform="rotate(225 200 200)"/><use href="#bird" transform="rotate(270 200 200)"/><use href="#bird" transform="rotate(315 200 200)"/>
+</svg>

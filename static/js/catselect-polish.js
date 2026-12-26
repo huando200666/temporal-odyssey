@@ -5,7 +5,7 @@
     myth: {
       title: 'Huyền Thoại',
       meta: ['Đang mở', 'Kể chuyện tương tác'],
-      description: 'Hành trình mở đầu với nhịp chơi rõ ràng, kể chuyện tương tác và từng chặng dẫn dắt nhẹ nhàng.',
+      description: 'Bước vào truyền thuyết Việt, chọn hướng đi và khám phá từng câu chuyện.',
       button: 'Vào hành trình',
       playable: true,
       image: '/static/assets/images/thumbnails/thumb-myth.webp',
@@ -15,7 +15,7 @@
     battle: {
       title: 'Chiến Trận',
       meta: ['Đang phát triển', 'Quiz tốc độ'],
-      description: 'Nhịp độ nhanh, thiên về quyết định tức thời. Nội dung đang được cân bằng trước khi mở.',
+      description: 'Thử tài lịch sử qua những câu hỏi tốc độ giữa các trận chiến hào hùng.',
       button: 'Đang phát triển',
       playable: false,
       image: '/static/assets/images/thumbnails/thumb-battle.webp',
@@ -25,7 +25,7 @@
     dynasty: {
       title: 'Triều Đại',
       meta: ['Đang phát triển', 'Timeline lịch sử'],
-      description: 'Thiên về mốc thời gian, liên kết sự kiện và chiều sâu chiến lược. Hành trình đang hoàn thiện.',
+      description: 'Kết nối những dấu mốc, sắp xếp dòng thời gian qua các triều đại Việt Nam.',
       button: 'Đang phát triển',
       playable: false,
       image: '/static/assets/images/thumbnails/thumb-dynasty.webp',
@@ -62,6 +62,8 @@
 
     if (media.getAttribute('src') !== config.image) media.setAttribute('src', config.image);
     if (media.alt !== config.alt) media.alt = config.alt;
+    media.width = 400;
+    media.height = 300;
 
     frame.querySelectorAll('.cat-img-bg, .cat-em, .primary-badge, .dev-badge').forEach(function (node) {
       node.remove();
@@ -142,6 +144,12 @@
     card.classList.toggle('locked-cat', !config.playable);
     card.setAttribute('aria-label', config.ariaLabel);
     card.setAttribute('data-state', config.playable ? 'playable' : 'disabled');
+    if (cat === 'myth' && !card.querySelector('.journey-open-badge')) {
+      var badge = document.createElement('span');
+      badge.className = 'journey-open-badge';
+      badge.textContent = 'ĐANG MỞ';
+      card.querySelector('.cat-img').appendChild(badge);
+    }
   }
 
   function polishCatSelect() {

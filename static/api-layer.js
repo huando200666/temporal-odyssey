@@ -24,9 +24,10 @@
   // ── Feature flags (fetched from /api/config) ──
   var _cfg = { demo_mode: false, payment_live: false };
   (function loadConfig() {
+    if (window.TEMPORAL_STATIC_HOST && !window.TEMPORAL_API_BASE) return;
     try {
       var xhr = new XMLHttpRequest();
-      xhr.open('GET', '/api/config', false);
+      xhr.open('GET', String(window.TEMPORAL_API_BASE || '').replace(/\/$/, '') + '/api/config', false);
       xhr.send();
       if (xhr.status === 200) _cfg = JSON.parse(xhr.responseText);
     } catch (e) { /* offline/error: keep safe defaults */ }
@@ -331,6 +332,19 @@
           xp_delta: entry.xpDelta || 0
         })
       });
+      // Keep the read-only map projection fresh after a successful journal save.
+      // XP, play counters and unlock conditions remain owned by existing APIs.
+      if (_cachedProfile && entry.eventId) {
+        var now = new Date().toISOString();
+        var progress = _cachedProfile.event_progress || (_cachedProfile.event_progress = {});
+        var previous = progress[entry.eventId] || {};
+        progress[entry.eventId] = {
+          completed: previous.completed === true || entry.type === 'complete',
+          lastType: entry.type || 'experience', time: now
+        };
+        (_cachedProfile.journal || (_cachedProfile.journal = [])).unshift(Object.assign({ time: now }, entry));
+        window.dispatchEvent(new CustomEvent('journey-progress-updated'));
+      }
     } catch (e) { /* silent */ }
     // Refresh journal if visible
     if (document.getElementById('s-journal') &&

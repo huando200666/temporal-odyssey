@@ -672,6 +672,7 @@ let tlOrder=[], dragSrc=null;
 let storyStep=0;
 
 function go(screen, cat, _opts){
+  if(window.JourneyMap && (screen!=='map' || (cat && cat!=='myth'))) window.JourneyMap.closeDetail();
   const el=document.getElementById('s-'+screen);
   document.querySelectorAll('.screen.active').forEach(s=>{
     if(s!==el) s.classList.remove('active');
@@ -707,13 +708,13 @@ function _pushRoute(screen, cat) {
   else if(screen==='pay'||screen==='payment') path='/pay';
   else if(screen==='admin') path='/admin';
   else path='/';
-  if(window.location.pathname !== path) {
-    history.pushState({screen:screen, cat:cat, ev:curEv}, '', path);
+  if((window.temporalRoutePath ? temporalRoutePath() : window.location.pathname) !== path) {
+    history.pushState({screen:screen, cat:cat, ev:curEv}, '', window.TEMPORAL_STATIC_HOST ? '#' + path : path);
   }
 }
 
 function _applyPathRoute(replace) {
-  var parts = window.location.pathname.replace(/^\//, '').split('/');
+  var parts = (window.temporalRoutePath ? temporalRoutePath() : window.location.pathname).replace(/^\//, '').split('/');
   var seg0 = parts[0] || '';
   var seg1 = parts[1] || '';
   var opts = {skipRoute: true};
@@ -756,7 +757,7 @@ function _hasRouteAuth() {
 }
 
 function _canRenderCurrentPathWithoutAuth() {
-  var parts = window.location.pathname.replace(/^\//, '').split('/');
+  var parts = (window.temporalRoutePath ? temporalRoutePath() : window.location.pathname).replace(/^\//, '').split('/');
   var seg0 = parts[0] || '';
   var seg1 = parts[1] || '';
   if (seg0 === 'event' && seg1 && EVS[seg1]) return true;
@@ -774,7 +775,7 @@ function _runPendingRouteIfReady() {
 }
 
 function _ensureRouteScreenVisible() {
-  var parts = window.location.pathname.replace(/^\//, '').split('/');
+  var parts = (window.temporalRoutePath ? temporalRoutePath() : window.location.pathname).replace(/^\//, '').split('/');
   var seg0 = parts[0] || '';
   var seg1 = parts[1] || '';
   var activeScreens = Array.from(document.querySelectorAll('.screen.active'));
@@ -892,6 +893,11 @@ function renderMap(cat){
 }
 
 function renderPathMap(cat){
+  if(cat==='myth' && window.JourneyMap) return window.JourneyMap.render();
+  document.getElementById('path-canvas').style.removeProperty('width');
+  document.getElementById('path-canvas').style.removeProperty('height');
+  document.getElementById('path-canvas').removeAttribute('data-keep-art');
+  document.getElementById('path-viewport').scrollTo(0,0);
   const C=CATS[cat];
   const allEvents=[];
   C.eras.forEach(era=>{
@@ -1063,9 +1069,7 @@ function openEv(eid, _opts){
   const e=EVS[eid]; if(!e) return;
   curEv=eid; curCat=e.cat; storyStep=0; quizPassed=false;
   if(!(_opts && _opts.skipRoute)) {
-    var path = '/event/'+eid;
-    if(window.location.pathname !== path)
-      history.pushState({screen:'event', cat:e.cat, ev:eid}, '', path);
+    _pushRoute('event', e.cat);
   }
   logExperience({ type:'open', title:`Mở sự kiện: ${e.title}`, details:`${getCategoryDisplayName(e.cat)} · ${e.yr}`, eventId:eid, category:e.cat, year:e.yr });
   const cat=e.cat;
@@ -3465,8 +3469,8 @@ function selectCat(cat){
 
 // Override go() để render catselect khi cần
 const _goOrig=go;
-go=function(screen,cat){
-  _goOrig(screen,cat);
+go=function(screen,cat,opts){
+  _goOrig(screen,cat,opts);
   if(screen==='catselect') renderCatSelect();
   // Update side menu if open
   if(document.getElementById('side-menu').classList.contains('open')) updateSideMenuProgress();
@@ -4040,6 +4044,7 @@ function _getPathScrollableWidth(canvas){
 }
 
 function scrollPath(dir){
+  if(curCat==='myth' && window.JourneyMap) return window.JourneyMap.scroll(dir);
   const canvas=document.getElementById('path-canvas');
   const vp=document.getElementById('path-viewport');
   if(!canvas||!vp) return;
@@ -4052,6 +4057,7 @@ function scrollPath(dir){
   _updatePathArrows();
 }
 function _updatePathArrows(){
+  if(curCat==='myth' && window.JourneyMap) return window.JourneyMap.updateArrows();
   const l=document.getElementById('parr-l');
   const r=document.getElementById('parr-r');
   const canvas=document.getElementById('path-canvas');

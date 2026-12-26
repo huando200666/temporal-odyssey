@@ -287,9 +287,28 @@ async def get_profile(user: User = Depends(get_current_user), db: Session = Depe
         "xpDelta": j.xp_delta
     } for j in journal]
 
+    # Map presentation reads actual event history, including entries older than
+    # the 60-item journal preview. No counters or unlock rules are changed.
+    event_progress = {}
+    activity = (
+        db.query(JournalEntry.event_id, JournalEntry.entry_type, JournalEntry.created_at)
+        .filter(JournalEntry.user_id == user.id, JournalEntry.event_id != "")
+        .order_by(JournalEntry.created_at.desc(), JournalEntry.id.desc())
+        .all()
+    )
+    for event_id, entry_type, created_at in activity:
+        item = event_progress.setdefault(event_id, {
+            "completed": False,
+            "lastType": entry_type,
+            "time": created_at.isoformat() if created_at else "",
+        })
+        if entry_type == "complete":
+            item["completed"] = True
+
     return ProfileResponse(
         username=user.username, xp=user.xp, free_left=user.free_left,
-        is_admin=user.is_admin, played=played, journal=journal_list
+        is_admin=user.is_admin, played=played, journal=journal_list,
+        event_progress=event_progress
     )
 
 
