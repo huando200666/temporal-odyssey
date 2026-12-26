@@ -1088,7 +1088,7 @@ function openEv(eid, _opts){
   const C=CATS[cat];
   const _evVidUrl=e.vidUrl||null;
   const _evVidFallback=e.vidFallbackUrl||null;
-  let html=`<div class="event-shell event-shell--${cat}">
+  let html=`<div class="event-shell event-shell--${cat} event-ev-${escapeHtml(eid)}">
     <div class="event-shell__header">
       <div class="event-shell__badge" aria-hidden="true">
         <span class="event-shell__glyph">${escapeHtml(e.em||'✦')}</span>
