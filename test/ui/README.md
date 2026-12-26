@@ -12,6 +12,7 @@ Use Python 3 and Node.js. Browser tests need Playwright and a Chromium installat
 node test/ui/journey-smoke.cjs
 node test/ui/landing-smoke.cjs
 node test/ui/guest-smoke.cjs
+node test/ui/brand-music-smoke.cjs
 node test/ui/pages-smoke.cjs
 node test/ui/gas-progress.cjs
 python test/ui/profile_projection_test.py
@@ -34,6 +35,8 @@ The landing regression checks centered content and visible start/introduction bu
 Guest play keeps a separate browser profile (`temporal_guest_profile_v1`) and active marker. It never creates a server account, bearer token, or leaderboard entry. XP, plays, journal and event completion stay on this browser; clearing site data removes them. Signing out preserves the guest profile for the next **Chơi ngay** session. Account login and registration use their existing APIs and do not merge guest progress.
 
 The guest smoke test checks entry, phone/landscape layout, gameplay, reload persistence, map completion, journal, logout/resume and existing account login/registration. Screenshots go to `_shots_guest/`. To additionally test the existing GitHub Pages Google Apps Script adapter, set `TEMPORAL_PAGES_ADAPTER` to its local `static-pages.js` path. All Apps Script requests are intercepted with fixtures. The deployed adapter's delayed `checkAuth` callback must delegate to `temporalGuest.checkAuth()` when guest mode is active, as do the main app and API layer.
+
+The brand/music smoke test uses the supplied MP3 itself and checks real decoding/playback, 12% volume, looping, on/off preference across reloads, video pause/resume, responsive controls, the shared logo and absence of a duplicated navigation logo. Screenshots go to `_shots_brand_music/`.
 
 ## GitHub Pages
 

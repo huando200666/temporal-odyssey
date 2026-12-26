@@ -16,6 +16,16 @@
   box-shadow: 0 0 10px rgba(201, 168, 76, 0.28);
 }
 
+/* Keep the supplied square logo intact inside every brand frame. */
+.auth-emblem, .tnbrand-emblem, .landing-emblem, .asset-icon {
+  object-fit: contain;
+  background-color: #f8f5ed;
+}
+
+.auth-emblem, .tnbrand-emblem, .landing-emblem {
+  border-radius: 50%;
+}
+
 /* Brand icons in top navigation and side menu */
 .tnbrand .asset-icon,
 .side-menu-brand .asset-icon {

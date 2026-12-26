@@ -111,6 +111,7 @@
 
   function prependIcon(selector, className) {
     document.querySelectorAll(selector).forEach(function (el) {
+      if (el.dataset && el.dataset.customBrand === '1') return;
       var existing = el.querySelector(':scope > img.asset-icon');
       if (existing) {
         syncIconImg(existing, className);
