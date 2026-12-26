@@ -1,29 +1,32 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
+<script>window.TEMPORAL_STATIC_HOST = true;</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Temporal Odyssey — Hành Trình Xuyên Lịch Sử Việt Nam</title>
-<meta name="description" content="Temporal Odyssey — Game học lịch sử Việt Nam qua trải nghiệm tương tác. Khám phá truyền thuyết, chiến trận và triều đại qua quiz, sự kiện và AI chatbot.">
-<link rel="canonical" href="https://huando200666.github.io/temporal-odyssey/">
+<script src="./static/runtime-config.js"></script>
+<script src="./static/js/hosting.js"></script>
+<title>Temporal Odyssey â€” HÃ nh TrÃ¬nh XuyÃªn Lá»‹ch Sá»­ Viá»‡t Nam</title>
+<meta name="description" content="Temporal Odyssey â€” Game há»c lá»‹ch sá»­ Viá»‡t Nam qua tráº£i nghiá»‡m tÆ°Æ¡ng tÃ¡c. KhÃ¡m phÃ¡ truyá»n thuyáº¿t, chiáº¿n tráº­n vÃ  triá»u Ä‘áº¡i qua quiz, sá»± kiá»‡n vÃ  AI chatbot.">
+<link rel="canonical" href="https://www.temporal-odyssey.com.vn/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Temporal Odyssey — Hành Trình Xuyên Lịch Sử Việt Nam">
-<meta property="og:description" content="Game học lịch sử Việt Nam qua trải nghiệm tương tác. Khám phá truyền thuyết, chiến trận và triều đại.">
-<meta property="og:url" content="https://huando200666.github.io/temporal-odyssey/">
-<meta property="og:image" content="https://huando200666.github.io/temporal-odyssey/assets/images/icons/icon-2.jpg">
+<meta property="og:title" content="Temporal Odyssey â€” HÃ nh TrÃ¬nh XuyÃªn Lá»‹ch Sá»­ Viá»‡t Nam">
+<meta property="og:description" content="Game há»c lá»‹ch sá»­ Viá»‡t Nam qua tráº£i nghiá»‡m tÆ°Æ¡ng tÃ¡c. KhÃ¡m phÃ¡ truyá»n thuyáº¿t, chiáº¿n tráº­n vÃ  triá»u Ä‘áº¡i.">
+<meta property="og:url" content="https://www.temporal-odyssey.com.vn/">
+<meta property="og:image" content="https://www.temporal-odyssey.com.vn./static/assets/images/icons/icon-2.jpg">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:site_name" content="Temporal Odyssey">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Temporal Odyssey — Hành Trình Xuyên Lịch Sử Việt Nam">
-<meta name="twitter:description" content="Game học lịch sử Việt Nam qua trải nghiệm tương tác.">
-<meta name="twitter:image" content="https://huando200666.github.io/temporal-odyssey/assets/images/icons/icon-2.jpg">
-<link rel="icon" href="./assets/images/icons/icon-2.jpg?v=icon2-1">
+<meta name="twitter:title" content="Temporal Odyssey â€” HÃ nh TrÃ¬nh XuyÃªn Lá»‹ch Sá»­ Viá»‡t Nam">
+<meta name="twitter:description" content="Game há»c lá»‹ch sá»­ Viá»‡t Nam qua tráº£i nghiá»‡m tÆ°Æ¡ng tÃ¡c.">
+<meta name="twitter:image" content="https://www.temporal-odyssey.com.vn./static/assets/images/icons/icon-2.jpg">
+<link rel="icon" href="./static/assets/images/icons/icon-2.jpg?v=icon2-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Cinzel:wght@700;800;900&family=Lora:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
 <!--
   CSS LOAD ORDER (later files win on equal specificity)
-  ─────────────────────────────────────────────────────
+  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   1.  base.css            global tokens, body, screen, toast
   2.  landing.css         /, /landing
   3.  map.css             /map/:cat   (incl. reward-section overrides)
@@ -43,27 +46,28 @@
   17. mobile.css          MOBILE-ONLY layer (all rules inside @media max-width:768px)
   Runtime: cleanup.js no longer injects CSS (since cleanup refactor).
 -->
-<link rel="stylesheet" href="./css/base.css">
-<link rel="stylesheet" href="./css/landing.css?v=mediafont1">
-<link rel="stylesheet" href="./css/map.css">
-<link rel="stylesheet" href="./css/journal.css">
-<link rel="stylesheet" href="./css/event.css">
-<link rel="stylesheet" href="./css/quiz.css">
-<link rel="stylesheet" href="./css/payment.css">
-<link rel="stylesheet" href="./css/layout.css">
-<link rel="stylesheet" href="./css/auth.css">
-<link rel="stylesheet" href="./css/components.css">
-<link rel="stylesheet" href="./css/icons.css?v=icons-1">
-<link rel="stylesheet" href="./css/chatbot.css">
-<link rel="stylesheet" href="./css/responsive.css?v=responsive1">
-<link rel="stylesheet" href="./redesign.css?v=responsive1">
-<link rel="stylesheet" href="./css/catselect-bg.css?v=catselect-v7">
-<link rel="stylesheet" href="./css/ui-fixes.css?v=8">
-<link rel="stylesheet" href="./css/mobile.css?v=mobile-5">
-<link rel="stylesheet" href="./css/auth-redesign.css?v=auth-v1">
-<link rel="stylesheet" href="./css/event-redesign.css?v=event-v1">
-<link rel="stylesheet" href="./css/heritage-theme.css?v=heritage-v1">
-<link rel="stylesheet" href="./css/landing-redesign.css?v=landing-v1">
+<link rel="stylesheet" href="./static/css/base.css">
+<link rel="stylesheet" href="./static/css/landing.css?v=mediafont1">
+<link rel="stylesheet" href="./static/css/map.css">
+<link rel="stylesheet" href="./static/css/journal.css">
+<link rel="stylesheet" href="./static/css/event.css">
+<link rel="stylesheet" href="./static/css/quiz.css">
+<link rel="stylesheet" href="./static/css/payment.css">
+<link rel="stylesheet" href="./static/css/layout.css">
+<link rel="stylesheet" href="./static/css/auth.css">
+<link rel="stylesheet" href="./static/css/components.css">
+<link rel="stylesheet" href="./static/css/icons.css?v=icons-1">
+<link rel="stylesheet" href="./static/css/chatbot.css">
+<link rel="stylesheet" href="./static/css/responsive.css?v=responsive1">
+<link rel="stylesheet" href="./static/redesign.css?v=responsive1">
+<link rel="stylesheet" href="./static/css/catselect-bg.css?v=catselect-v7">
+<link rel="stylesheet" href="./static/css/ui-fixes.css?v=8">
+<link rel="stylesheet" href="./static/css/mobile.css?v=mobile-5">
+<link rel="stylesheet" href="./static/css/auth-redesign.css?v=auth-v1">
+<link rel="stylesheet" href="./static/css/event-redesign.css?v=event-v1">
+<link rel="stylesheet" href="./static/css/heritage-theme.css?v=heritage-v1">
+<link rel="stylesheet" href="./static/css/landing-redesign.css?v=landing-v1">
+<link rel="stylesheet" href="./static/css/journey-redesign.css?v=journey-v1">
 </head>
 <body>
 <div id="toast"></div>
@@ -221,6 +225,7 @@
 <!-- --- CAT SELECT SCREEN --- -->
 <div id="s-catselect" class="screen">
   <div class="topnav">
+    <button type="button" class="journey-back" onclick="go('landing','')" aria-label="Quay láº¡i trang chá»§">â†</button>
     <div class="tnbrand" onclick="go('landing','')" style="cursor:pointer">&#9733; TEMPORAL ODYSSEY</div>
     <div style="font-size:13px;color:var(--warm);letter-spacing:1px">Ch&#7885;n h&#224;nh tr&#236;nh</div>
   </div>
@@ -283,7 +288,7 @@
   <div class="auth-stage">
     <div class="auth-brand">
       <div class="auth-emblem-wrap">
-        <img src="./assets/images/icons/auth-emblem.webp" alt="Biểu trưng Temporal Odyssey" class="auth-emblem">
+        <img src="./static/assets/images/icons/auth-emblem.webp" alt="Biá»ƒu trÆ°ng Temporal Odyssey" class="auth-emblem">
       </div>
       <h1 class="auth-logo-text">
         <span>Temporal</span>
@@ -295,7 +300,7 @@
           <circle cx="32" cy="6.2" r="2.2"/>
         </svg>
       </div>
-      <p class="auth-tagline">Cuộc Hành Trình Xuyên Thời Gian</p>
+      <p class="auth-tagline">Cuá»™c HÃ nh TrÃ¬nh XuyÃªn Thá»i Gian</p>
     </div>
 
     <div class="auth-card">
@@ -451,36 +456,36 @@
   <div class="mapbar">
     <div class="mapbar-left">
       <div class="back-btn" onclick="go('map',curCat)">&#8249;</div>
-      <div class="mapbar-title">Nhật Ký &amp; Xếp Hạng</div>
+      <div class="mapbar-title">Nháº­t KÃ½ &amp; Xáº¿p Háº¡ng</div>
     </div>
     <div class="stat-row">
-      <div class="chip">⚡ <span id="journal-xp-disp">120</span> XP</div>
-      <div class="chip">🎮 <span id="journal-free-disp">3</span></div>
+      <div class="chip">âš¡ <span id="journal-xp-disp">120</span> XP</div>
+      <div class="chip">ðŸŽ® <span id="journal-free-disp">3</span></div>
     </div>
   </div>
 
   <div class="journal-wrap">
     <div class="journal-hero">
       <div class="journal-card">
-        <div class="journal-kicker">Hồ sơ hiện tại</div>
+        <div class="journal-kicker">Há»“ sÆ¡ hiá»‡n táº¡i</div>
         <div class="journal-big" id="journal-current-user">datascience</div>
-        <div class="journal-sub" id="journal-current-summary">Theo dõi lịch sử trải nghiệm và tiến trình điểm số của bạn.</div>
+        <div class="journal-sub" id="journal-current-summary">Theo dÃµi lá»‹ch sá»­ tráº£i nghiá»‡m vÃ  tiáº¿n trÃ¬nh Ä‘iá»ƒm sá»‘ cá»§a báº¡n.</div>
       </div>
       <div class="journal-card">
-        <div class="journal-kicker">Tổng điểm</div>
+        <div class="journal-kicker">Tá»•ng Ä‘iá»ƒm</div>
         <div class="journal-big" id="journal-current-xp">120 XP</div>
-        <div class="journal-sub">Điểm này được dùng để mở khóa nội dung và nâng cấp hành trình.</div>
+        <div class="journal-sub">Äiá»ƒm nÃ y Ä‘Æ°á»£c dÃ¹ng Ä‘á»ƒ má»Ÿ khÃ³a ná»™i dung vÃ  nÃ¢ng cáº¥p hÃ nh trÃ¬nh.</div>
       </div>
       <div class="journal-card">
-        <div class="journal-kicker">Lượt miễn phí</div>
+        <div class="journal-kicker">LÆ°á»£t miá»…n phÃ­</div>
         <div class="journal-big" id="journal-current-free">3</div>
-        <div class="journal-sub">Miễn phí còn lại trong ngày hoặc theo trạng thái tài khoản.</div>
+        <div class="journal-sub">Miá»…n phÃ­ cÃ²n láº¡i trong ngÃ y hoáº·c theo tráº¡ng thÃ¡i tÃ i khoáº£n.</div>
       </div>
     </div>
 
     <div class="journal-tabs">
-      <button type="button" id="journal-tab-history" class="journal-tab active" onclick="switchJournalTab('history')">Nhật Ký</button>
-      <button type="button" id="journal-tab-rank" class="journal-tab" onclick="switchJournalTab('rank')">Xếp Hạng</button>
+      <button type="button" id="journal-tab-history" class="journal-tab active" onclick="switchJournalTab('history')">Nháº­t KÃ½</button>
+      <button type="button" id="journal-tab-rank" class="journal-tab" onclick="switchJournalTab('rank')">Xáº¿p Háº¡ng</button>
     </div>
 
     <div id="journal-panel-history" class="journal-panel active">
@@ -490,9 +495,9 @@
         </div>
         <div>
           <div class="journal-card">
-            <div class="journal-kicker">Tổng quan</div>
-            <div class="journal-sub" id="journal-stats-summary">Chưa có đủ dữ liệu trải nghiệm.</div>
-            <div class="journal-side-note">Hãy hoàn thành thêm sự kiện, xem video hoặc mở khóa nội dung để cập nhật thống kê.</div>
+            <div class="journal-kicker">Tá»•ng quan</div>
+            <div class="journal-sub" id="journal-stats-summary">ChÆ°a cÃ³ Ä‘á»§ dá»¯ liá»‡u tráº£i nghiá»‡m.</div>
+            <div class="journal-side-note">HÃ£y hoÃ n thÃ nh thÃªm sá»± kiá»‡n, xem video hoáº·c má»Ÿ khÃ³a ná»™i dung Ä‘á»ƒ cáº­p nháº­t thá»‘ng kÃª.</div>
           </div>
         </div>
       </div>
@@ -500,14 +505,14 @@
 
     <div id="journal-panel-rank" class="journal-panel">
       <div class="leaderboard-list" id="leaderboard-list"></div>
-      <div class="journal-side-note">Xếp hạng hiện được tính giữa các tài khoản đã tạo hoặc đăng nhập trên cùng trình duyệt này.</div>
+      <div class="journal-side-note">Xáº¿p háº¡ng hiá»‡n Ä‘Æ°á»£c tÃ­nh giá»¯a cÃ¡c tÃ i khoáº£n Ä‘Ã£ táº¡o hoáº·c Ä‘Äƒng nháº­p trÃªn cÃ¹ng trÃ¬nh duyá»‡t nÃ y.</div>
     </div>
   </div>
 
   <div class="bnav">
-    <div class="bni" onclick="go('map',curCat)"><div class="bni-ic">🗺️</div><div class="bni-lb">Bản Đồ</div></div>
-    <div class="bni on"><div class="bni-ic">📖</div><div class="bni-lb">Nhật Ký</div></div>
-    <div class="bni" onclick="go('pay','')"><div class="bni-ic">⭐</div><div class="bni-lb">Nâng Cấp</div></div>
+    <div class="bni" onclick="go('map',curCat)"><div class="bni-ic">ðŸ—ºï¸</div><div class="bni-lb">Báº£n Äá»“</div></div>
+    <div class="bni on"><div class="bni-ic">ðŸ“–</div><div class="bni-lb">Nháº­t KÃ½</div></div>
+    <div class="bni" onclick="go('pay','')"><div class="bni-ic">â­</div><div class="bni-lb">NÃ¢ng Cáº¥p</div></div>
   </div>
 </div>
 
@@ -525,7 +530,7 @@
 
   <nav class="topnav">
     <div class="tnbrand" data-custom-brand="1">
-      <img src="./assets/images/icons/auth-emblem.webp" alt="" class="tnbrand-emblem">
+      <img src="./static/assets/images/icons/auth-emblem.webp" alt="" class="tnbrand-emblem">
       <span>TEMPORAL ODYSSEY</span>
     </div>
     <div class="tnlinks">
@@ -1347,7 +1352,7 @@
     </div>
     <div class="landing-lockup">
       <div class="landing-emblem-wrap">
-        <img src="./assets/images/icons/auth-emblem.webp" alt="Bi&#7875;u tr&#432;ng Temporal Odyssey" class="landing-emblem">
+        <img src="./static/assets/images/icons/auth-emblem.webp" alt="Bi&#7875;u tr&#432;ng Temporal Odyssey" class="landing-emblem">
       </div>
       <h1 class="htitle fu1">
         <span class="title-line1">TEMPORAL</span>
@@ -1432,7 +1437,7 @@
 <div id="s-map" class="screen">
   <div class="mapbar">
     <div class="mapbar-left">
-      <div class="back-btn" onclick="go('landing','')">&#9664;</div>
+      <button type="button" class="back-btn" onclick="go('catselect','')" aria-label="Quay láº¡i chá»n hÃ nh trÃ¬nh">&#9664;</button>
       <div class="mapbar-title" id="map-title">&#9876; Chi&#7871;n Tr&#7853;n</div>
     </div>
     <div class="stat-row">
@@ -1457,11 +1462,16 @@
   </div>
 
   <div class="path-map-wrap" id="path-map-wrap">
-    <div class="path-map-viewport" id="path-viewport">
-      <div class="path-map-canvas" id="path-canvas"><!-- filled by JS --></div>
-      <button class="path-arrow path-arrow-l" id="parr-l" onclick="scrollPath(-1)" disabled>&#9664;</button>
-      <button class="path-arrow path-arrow-r" id="parr-r" onclick="scrollPath(1)">&#9654;</button>
+    <div class="legend-toolbar">
+      <div><span class="legend-eyebrow">HÃ€NH TRÃŒNH NGUá»’N Cá»˜I</span><span id="legend-progress" aria-live="polite"></span></div>
+      <div class="legend-tools"><button type="button" id="legend-center">Vá» mÃ n hiá»‡n táº¡i</button><button type="button" id="legend-motion" aria-pressed="false">Hiá»‡u á»©ng: Ä‘áº§y Ä‘á»§</button></div>
     </div>
+    <div class="path-map-viewport" id="path-viewport" tabindex="0" role="region" aria-label="Báº£n Ä‘á»“ hÃ nh trÃ¬nh. Vuá»‘t, kÃ©o hoáº·c dÃ¹ng phÃ­m mÅ©i tÃªn Ä‘á»ƒ khÃ¡m phÃ¡.">
+      <div class="path-map-canvas" id="path-canvas"><!-- filled by JS --></div>
+    </div>
+    <button class="path-arrow path-arrow-l" id="parr-l" onclick="scrollPath(-1)" aria-label="Di chuyá»ƒn báº£n Ä‘á»“ sang trÃ¡i" disabled>&#9664;</button>
+    <button class="path-arrow path-arrow-r" id="parr-r" onclick="scrollPath(1)" aria-label="Di chuyá»ƒn báº£n Ä‘á»“ sang pháº£i">&#9654;</button>
+    <div class="legend-key" aria-label="Tráº¡ng thÃ¡i mÃ n chÆ¡i"><span class="key-done">ÄÃ£ hoÃ n thÃ nh</span><span class="key-current">Äang chÆ¡i</span><span class="key-open">CÃ³ thá»ƒ chÆ¡i</span><span class="key-locked">ChÆ°a má»Ÿ khÃ³a</span></div>
   </div>
   <!-- Arrow navigation -->
   <div class="path-nav" id="path-nav">
@@ -1470,12 +1480,23 @@
     <button class="path-nav-btn" id="path-next" onclick="pathPage(1)">&#9654;</button>
   </div>
 
-  <div class="bnav">
-    <div class="bni on"><div class="bni-ic">&#128506;</div><div class="bni-lb">B&#7843;n &#272;&#7891;</div></div>
-    <div class="bni" onclick="go('journal',curCat)"><div class="bni-ic">&#128214;</div><div class="bni-lb">Nh&#7853;t K&#253;</div></div>
-    <div class="bni" onclick="go('pay','')"><div class="bni-ic">&#11088;</div><div class="bni-lb">N&#226;ng C&#7845;p</div></div>
-  </div>
+  <nav class="bnav" data-keep-art="true" aria-label="Äiá»u hÆ°á»›ng hÃ nh trÃ¬nh">
+    <button type="button" class="bni on" aria-current="page"><span class="bni-ic"></span><span class="bni-lb">Báº£n Äá»“</span></button>
+    <button type="button" class="bni" onclick="go('journal',curCat)"><span class="bni-ic"></span><span class="bni-lb">Nháº­t KÃ½</span></button>
+    <button type="button" class="bni" onclick="go('pay','')"><span class="bni-ic"></span><span class="bni-lb">NÃ¢ng Cáº¥p</span></button>
+  </nav>
 </div>
+
+<dialog id="legend-detail" class="legend-detail" data-keep-art="true" aria-labelledby="legend-detail-title" aria-describedby="legend-detail-story">
+  <button type="button" id="legend-close" class="legend-close" aria-label="ÄÃ³ng thÃ´ng tin mÃ n">Ã—</button>
+  <div class="legend-detail-art"></div>
+  <div id="legend-detail-status" class="legend-detail-status"></div>
+  <h2 id="legend-detail-title"></h2>
+  <p id="legend-detail-year" class="legend-detail-year"></p>
+  <p id="legend-detail-story" class="legend-detail-story"></p>
+  <button type="button" id="legend-start" class="heritage-action">Báº¯t Ä‘áº§u cÃ¢u chuyá»‡n</button>
+  <p id="legend-detail-note" class="legend-detail-note"></p>
+</dialog>
 
 <!-- ---------------------------------------
      EVENT DETAIL
@@ -1515,54 +1536,54 @@
   <div class="mapbar">
     <div class="mapbar-left">
       <div class="back-btn" style="color:var(--gold)" onclick="go('map',curCat)">&#8249;</div>
-      <div class="mapbar-title" style="color:var(--gold2)">Nâng Cấp Hành Trình</div>
+      <div class="mapbar-title" style="color:var(--gold2)">NÃ¢ng Cáº¥p HÃ nh TrÃ¬nh</div>
     </div><div></div>
   </div>
   <div class="pay-scroll-body">
-    <div class="pw-icon">🏆</div>
-    <div class="pw-title" id="pw-title-text">Nâng Cấp Hành Trình</div>
-    <p class="pw-desc" id="pw-desc-text">Bạn đã dùng hết <strong style="color:var(--gold)">5 lượt miễn phí</strong>.<br>Dùng XP hoặc nâng cấp để tiếp tục!</p>
+    <div class="pw-icon">ðŸ†</div>
+    <div class="pw-title" id="pw-title-text">NÃ¢ng Cáº¥p HÃ nh TrÃ¬nh</div>
+    <p class="pw-desc" id="pw-desc-text">Báº¡n Ä‘Ã£ dÃ¹ng háº¿t <strong style="color:var(--gold)">5 lÆ°á»£t miá»…n phÃ­</strong>.<br>DÃ¹ng XP hoáº·c nÃ¢ng cáº¥p Ä‘á»ƒ tiáº¿p tá»¥c!</p>
     <!-- XP REDEEM -->
     <div class="xp-redeem-box" id="xp-redeem-box">
-      <div class="xp-redeem-title">⚡ Dùng XP để mở khóa</div>
+      <div class="xp-redeem-title">âš¡ DÃ¹ng XP Ä‘á»ƒ má»Ÿ khÃ³a</div>
       <div class="xp-redeem-row">
         <div class="xp-redeem-opt" onclick="redeemXP(50)">
           <div class="xp-cost">50 XP</div>
-          <div class="xp-reward">+3 lượt chơi</div>
+          <div class="xp-reward">+3 lÆ°á»£t chÆ¡i</div>
         </div>
         <div class="xp-redeem-opt featured" onclick="redeemXP(100)">
           <div class="xp-cost">100 XP</div>
-          <div class="xp-reward">+8 lượt chơi</div>
-          <div class="xp-badge">Tốt nhất</div>
+          <div class="xp-reward">+8 lÆ°á»£t chÆ¡i</div>
+          <div class="xp-badge">Tá»‘t nháº¥t</div>
         </div>
         <div class="xp-redeem-opt" onclick="redeemXP(200)">
           <div class="xp-cost">200 XP</div>
-          <div class="xp-reward">Không giới hạn 24h</div>
+          <div class="xp-reward">KhÃ´ng giá»›i háº¡n 24h</div>
         </div>
       </div>
-      <div class="xp-current">XP hiện tại: <strong id="pw-xp-display">120</strong></div>
+      <div class="xp-current">XP hiá»‡n táº¡i: <strong id="pw-xp-display">120</strong></div>
     </div>
-    <div class="pw-divider">— hoặc nâng cấp gói —</div>
+    <div class="pw-divider">â€” hoáº·c nÃ¢ng cáº¥p gÃ³i â€”</div>
     <div class="plans">
       <div class="plan feat" onclick="buy('vip')">
-        <div class="plan-ribbon">PHỔ BIẾN NHẤT</div>
-        <div class="plan-name">⚔️ Chiến Binh Thời Gian</div>
-        <div class="plan-price">49.000 <em>VNĐ / tháng</em></div>
+        <div class="plan-ribbon">PHá»” BIáº¾N NHáº¤T</div>
+        <div class="plan-name">âš”ï¸ Chiáº¿n Binh Thá»i Gian</div>
+        <div class="plan-price">49.000 <em>VNÄ / thÃ¡ng</em></div>
         <div class="plan-feats">
-          <div><span class="fy">✓</span>Toàn bộ 3 danh mục · 50+ sự kiện</div>
-          <div><span class="fy">✓</span>Video AI chất lượng cao</div>
-          <div><span class="fy">✓</span>Tất cả huy hiệu</div>
-          <div><span class="fy">✓</span>Bảng xếp hạng toàn quốc</div>
-          <div><span class="fy">✓</span>Không quảng cáo</div>
+          <div><span class="fy">âœ“</span>ToÃ n bá»™ 3 danh má»¥c Â· 50+ sá»± kiá»‡n</div>
+          <div><span class="fy">âœ“</span>Video AI cháº¥t lÆ°á»£ng cao</div>
+          <div><span class="fy">âœ“</span>Táº¥t cáº£ huy hiá»‡u</div>
+          <div><span class="fy">âœ“</span>Báº£ng xáº¿p háº¡ng toÃ n quá»‘c</div>
+          <div><span class="fy">âœ“</span>KhÃ´ng quáº£ng cÃ¡o</div>
         </div>
       </div>
       <div class="plan basic" onclick="buy('basic')">
-        <div class="plan-name">🔍 Người Khám Phá</div>
-        <div class="plan-price">19.000 <em>VNĐ / tháng</em></div>
+        <div class="plan-name">ðŸ” NgÆ°á»i KhÃ¡m PhÃ¡</div>
+        <div class="plan-price">19.000 <em>VNÄ / thÃ¡ng</em></div>
         <div class="plan-feats">
-          <div><span class="fy">✓</span>Chọn 1 danh mục · 20 sự kiện</div>
-          <div><span class="fy">✓</span>Video cơ bản</div>
-          <div><span class="fn">✕</span><span style="color:#4a3030">Không có bảng xếp hạng</span></div>
+          <div><span class="fy">âœ“</span>Chá»n 1 danh má»¥c Â· 20 sá»± kiá»‡n</div>
+          <div><span class="fy">âœ“</span>Video cÆ¡ báº£n</div>
+          <div><span class="fn">âœ•</span><span style="color:#4a3030">KhÃ´ng cÃ³ báº£ng xáº¿p háº¡ng</span></div>
         </div>
       </div>
     </div>
@@ -1573,14 +1594,14 @@
 <div id="vmodal">
   <div class="vmod">
     <button class="vmod-x" onclick="closeVid()" aria-label="&#272;&#243;ng">&times;</button>
-    <div class="vmod-title" id="vmod-ttl">Video Lịch Sử</div>
+    <div class="vmod-title" id="vmod-ttl">Video Lá»‹ch Sá»­</div>
     <div id="vmod-player">
       <div class="vsim" id="vsim-fallback">
-        <div class="vsim-txt" id="vsim-txt">Đang tải...</div>
+        <div class="vsim-txt" id="vsim-txt">Äang táº£i...</div>
         <div class="vsim-bar" id="vsim-bar"></div>
       </div>
     </div>
-    <div class="vmod-note">Nguồn: Nhóm phát triển Temporal Odyssey</div>
+    <div class="vmod-note">Nguá»“n: NhÃ³m phÃ¡t triá»ƒn Temporal Odyssey</div>
   </div>
 </div>
 
@@ -1589,28 +1610,28 @@
   <div class="mapbar" style="background:rgba(0,0,0,.6)">
     <div class="mapbar-left">
       <div class="back-btn" style="color:var(--gold)" onclick="go('pay','')">&#8249;</div>
-      <div class="mapbar-title" style="color:var(--gold2)" id="pay-plan-title">Thanh Toán</div>
+      <div class="mapbar-title" style="color:var(--gold2)" id="pay-plan-title">Thanh ToÃ¡n</div>
     </div>
   </div>
   <div class="payment-body">
     <div class="pay-hero">
-      <div class="pay-hero-icon">⚔️</div>
-      <div class="pay-hero-name" id="pay-name">Chiến Binh Thời Gian</div>
-      <div class="pay-hero-price" id="pay-price">49.000 VNĐ / tháng</div>
+      <div class="pay-hero-icon">âš”ï¸</div>
+      <div class="pay-hero-name" id="pay-name">Chiáº¿n Binh Thá»i Gian</div>
+      <div class="pay-hero-price" id="pay-price">49.000 VNÄ / thÃ¡ng</div>
     </div>
     <div class="pay-form-card">
-      <div class="pay-section-title">Thông tin thanh toán</div>
+      <div class="pay-section-title">ThÃ´ng tin thanh toÃ¡n</div>
       <div class="pay-field">
-        <label class="pay-label">Số thẻ</label>
+        <label class="pay-label">Sá»‘ tháº»</label>
         <div class="pay-input-wrap">
           <input type="text" class="pay-input" id="pay-card" placeholder="1234 5678 9012 3456" maxlength="19"
             oninput="formatCard(this)">
-          <span class="pay-card-icon">💳</span>
+          <span class="pay-card-icon">ðŸ’³</span>
         </div>
       </div>
       <div class="pay-row">
         <div class="pay-field">
-          <label class="pay-label">Hạn sử dụng</label>
+          <label class="pay-label">Háº¡n sá»­ dá»¥ng</label>
           <input type="text" class="pay-input" id="pay-exp" placeholder="MM/YY" maxlength="5"
             oninput="formatExp(this)">
         </div>
@@ -1621,22 +1642,22 @@
         </div>
       </div>
       <div class="pay-field">
-        <label class="pay-label">Tên chủ thẻ</label>
+        <label class="pay-label">TÃªn chá»§ tháº»</label>
         <input type="text" class="pay-input" id="pay-name-input" placeholder="NGUYEN VAN A">
       </div>
       <div class="pay-demo-note">
-        🧪 Demo — nhập bất kỳ thông tin để thử nghiệm
+        ðŸ§ª Demo â€” nháº­p báº¥t ká»³ thÃ´ng tin Ä‘á»ƒ thá»­ nghiá»‡m
       </div>
       <button class="pay-confirm-btn" onclick="confirmPayment()" id="pay-confirm-btn">
-        ✓ Xác nhận thanh toán
+        âœ“ XÃ¡c nháº­n thanh toÃ¡n
       </button>
-      <div class="pay-secure">🔒 Thanh toán bảo mật · SSL 256-bit</div>
+      <div class="pay-secure">ðŸ”’ Thanh toÃ¡n báº£o máº­t Â· SSL 256-bit</div>
     </div>
     <div class="pay-success" id="pay-success" style="display:none">
-      <div class="pay-success-icon">🎉</div>
-      <div class="pay-success-title">Thanh toán thành công!</div>
-      <div class="pay-success-sub">Hành trình của bạn đã được mở khóa</div>
-      <button class="pay-start-btn" onclick="activatePlan()">▶ Bắt đầu ngay</button>
+      <div class="pay-success-icon">ðŸŽ‰</div>
+      <div class="pay-success-title">Thanh toÃ¡n thÃ nh cÃ´ng!</div>
+      <div class="pay-success-sub">HÃ nh trÃ¬nh cá»§a báº¡n Ä‘Ã£ Ä‘Æ°á»£c má»Ÿ khÃ³a</div>
+      <button class="pay-start-btn" onclick="activatePlan()">â–¶ Báº¯t Ä‘áº§u ngay</button>
     </div>
   </div>
 </div>
@@ -1645,18 +1666,18 @@
 <div class="screen" id="s-admin" style="background:var(--deep)">
   <div class="mapbar">
     <div class="mapbar-left">
-      <div class="mapbar-title" style="color:var(--gold)">🛡️ QUẢN TRỊ HỆ THỐNG</div>
+      <div class="mapbar-title" style="color:var(--gold)">ðŸ›¡ï¸ QUáº¢N TRá»Š Há»† THá»NG</div>
     </div>
     <div style="display:flex;gap:10px">
-      <button class="btn-ghost" onclick="go('landing','')" style="font-size:14px;padding:5px 15px">Về trang chủ</button>
-      <button class="btn-ghost" onclick="handleLogout()" style="font-size:14px;padding:5px 15px;color:#f08090;border-color:#f08090">Đăng xuất</button>
+      <button class="btn-ghost" onclick="go('landing','')" style="font-size:14px;padding:5px 15px">Vá» trang chá»§</button>
+      <button class="btn-ghost" onclick="handleLogout()" style="font-size:14px;padding:5px 15px;color:#f08090;border-color:#f08090">ÄÄƒng xuáº¥t</button>
     </div>
   </div>
   <div style="max-width:900px;width:100%;margin:40px auto;padding:0 20px;color:var(--parch)">
-    <h2 style="font-family:var(--ui-font);font-weight:bold;color:var(--gold);margin-bottom:20px">Danh sách người chơi</h2>
+    <h2 style="font-family:var(--ui-font);font-weight:bold;color:var(--gold);margin-bottom:20px">Danh sÃ¡ch ngÆ°á»i chÆ¡i</h2>
     <div id="admin-user-list" style="background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.2);padding:20px;border-radius:8px;overflow-x:auto"></div>
     <div style="margin-top:20px;text-align:center">
-      <button class="btn-main" onclick="adminClearAllData()" style="background:linear-gradient(135deg,#7a0810,#b01520,#7a0810)">⚠️ Xóa toàn bộ dữ liệu người chơi</button>
+      <button class="btn-main" onclick="adminClearAllData()" style="background:linear-gradient(135deg,#7a0810,#b01520,#7a0810)">âš ï¸ XÃ³a toÃ n bá»™ dá»¯ liá»‡u ngÆ°á»i chÆ¡i</button>
     </div>
   </div>
 </div>
@@ -1665,37 +1686,41 @@
 <div id="quiz-overlay" class="quiz-overlay" onclick="if(event.target===this)closeQuiz()">
   <div class="quiz-box">
     <div class="quiz-header">
-      <h3 id="quiz-title">📝 Kiểm Tra Kiến Thức</h3>
-      <button class="quiz-close" onclick="closeQuiz()">×</button>
+      <h3 id="quiz-title">ðŸ“ Kiá»ƒm Tra Kiáº¿n Thá»©c</h3>
+      <button class="quiz-close" onclick="closeQuiz()">Ã—</button>
     </div>
     <div id="quiz-content">
-      <div class="quiz-loading"><div class="spinner"></div>Đang tải câu hỏi...</div>
+      <div class="quiz-loading"><div class="spinner"></div>Äang táº£i cÃ¢u há»i...</div>
     </div>
   </div>
 </div>
 
 <!-- --- CHATBOT --- -->
-<div id="chatbot-btn" title="Hỏi đáp lịch sử AI" role="button" tabindex="0">
+<div id="chatbot-btn" title="Há»i Ä‘Ã¡p lá»‹ch sá»­ AI" role="button" tabindex="0">
   <span style="font-size:16px;font-weight:700;color:var(--gold)">AI</span>
 </div>
 <div id="chatbot-modal" class="chatbot-modal" aria-hidden="true">
   <div class="chatbot-header">
-    <div class="chatbot-title">Trợ Lý Lịch Sử AI</div>
-    <button type="button" class="chatbot-close">×</button>
+    <div class="chatbot-title">Trá»£ LÃ½ Lá»‹ch Sá»­ AI</div>
+    <button type="button" class="chatbot-close">Ã—</button>
   </div>
   <div class="chatbot-messages" id="chatbot-msgs"></div>
   <div class="chatbot-input-row">
     <input type="text" id="chatbot-input" class="chatbot-input"
-      placeholder="Hỏi về lịch sử Việt Nam..." maxlength="500">
+      placeholder="Há»i vá» lá»‹ch sá»­ Viá»‡t Nam..." maxlength="500">
     <button type="button" class="chatbot-send">&#10148;</button>
   </div>
 </div>
 
-<script defer src="./static-pages.js?v=ghpages-6"></script>
-<script defer src="./js/app.js?v=ghpages-3"></script>
-<script defer src="./cleanup.js?v=landing-v1"></script>
-<script defer src="./js/catselect-polish.js?v=cattext-1"></script>
-<script defer src="./js/auth-ui.js?v=auth-v1"></script>
-<script defer src="./js/landing-fx.js?v=landing-v1"></script>
+<script defer src="./static-pages.js?v=journey-v1"></script>
+<script defer src="./static/js/app.js?v=chatbot-stable1"></script>
+<script defer src="./static/api-layer.js?v=mythui6"></script>
+<script defer src="./static/cleanup.js?v=landing-v1"></script>
+<script defer src="./static/js/catselect-polish.js?v=cattext-1"></script>
+<script defer src="./static/js/auth-ui.js?v=auth-v1"></script>
+<script defer src="./static/js/landing-fx.js?v=landing-v1"></script>
+<script defer src="./static/js/journey-map.js?v=journey-v1"></script>
 </body>
 </html>
+
+
