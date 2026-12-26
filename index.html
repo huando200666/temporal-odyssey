@@ -20,7 +20,7 @@
 <link rel="icon" href="./assets/images/icons/icon-2.jpg?v=icon2-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Cinzel:wght@700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 <!--
   CSS LOAD ORDER (later files win on equal specificity)
   ─────────────────────────────────────────────────────
@@ -60,6 +60,7 @@
 <link rel="stylesheet" href="./css/catselect-bg.css?v=catselect-v7">
 <link rel="stylesheet" href="./css/ui-fixes.css?v=8">
 <link rel="stylesheet" href="./css/mobile.css?v=mobile-5">
+<link rel="stylesheet" href="./css/auth-redesign.css?v=auth-v1">
 </head>
 <body>
 <div id="toast"></div>
@@ -276,43 +277,172 @@
 </div>
 
 <div id="s-auth" class="screen auth-screen active">
-  <div class="auth-card">
-    <button type="button" class="auth-close" onclick="hideAuthScreen()" aria-label="&#272;&#243;ng">&times;</button>
-    <div class="auth-hero">
-      <div class="auth-kicker">Temporal Odyssey</div>
-      <h2 class="auth-title">Ch&#224;o m&#7915;ng b&#7841;n &#273;&#7871;n v&#7899;i Temporal Odyssey!</h2>
-      <p class="auth-subtitle">Kh&#7903;i &#273;&#7847;u h&#224;nh tr&#236;nh xuy&#234;n d&#242;ng l&#7883;ch s&#7917; v&#7899;i kh&#244;ng gian &#273;&#259;ng nh&#7853;p n&#7893;i b&#7853;t, d&#7877; nh&#236;n v&#224; d&#7877; s&#7917; d&#7909;ng.</p>
+  <div class="auth-stage">
+    <div class="auth-brand">
+      <div class="auth-emblem-wrap">
+        <img src="./assets/images/icons/auth-emblem.webp" alt="Biểu trưng Temporal Odyssey" class="auth-emblem">
+      </div>
+      <h1 class="auth-logo-text">
+        <span>Temporal</span>
+        <span class="auth-logo-line2">Odyssey</span>
+      </h1>
+      <div class="auth-bird-divider" aria-hidden="true">
+        <svg class="auth-bird-svg" viewBox="0 0 64 24" fill="currentColor">
+          <path d="M32 10.5c-4.5-3.2-12.5-6.2-22-6.8 5.2 2.7 10.2 5.4 13.8 8.3-4.8-.6-9.5-.4-14.2.5 5.4 1.1 10.6 1.5 16.2.8 1.5 2.4 2.4 5 2.8 7.7 1.3-2.6 2.1-4.8 3.4-6.4 1.3 1.6 2.1 3.8 3.4 6.4.4-2.7 1.3-5.3 2.8-7.7 5.6.7 10.8.3 16.2-.8-4.7-.9-9.4-1.1-14.2-.5 3.6-2.9 8.6-5.6 13.8-8.3-9.5.6-17.5 3.6-22 6.8Z"/>
+          <circle cx="32" cy="6.2" r="2.2"/>
+        </svg>
+      </div>
+      <p class="auth-tagline">Cuộc Hành Trình Xuyên Thời Gian</p>
     </div>
-    <div class="auth-demo">
-      T&#224;i kho&#7843;n demo: <strong>datascience</strong><br>
-      M&#7853;t kh&#7849;u demo: <strong>uneti</strong>
-    </div>
-    <div class="auth-tabs">
-      <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuth('login')">&#272;&#259;ng nh&#7853;p</button>
-      <button type="button" id="tab-register" class="auth-tab" onclick="switchAuth('register')">&#272;&#259;ng k&#253;</button>
-    </div>
-    <div id="login-box" class="auth-panel active">
-      <label class="auth-label" for="login-user">T&#234;n &#273;&#259;ng nh&#7853;p</label>
-      <input type="text" id="login-user" class="auth-input" placeholder="datascience" autocomplete="username" maxlength="30">
-      <label class="auth-label" for="login-pass">M&#7853;t kh&#7849;u</label>
-      <input type="password" id="login-pass" class="auth-input" placeholder="uneti" autocomplete="current-password" maxlength="50">
-      <div id="login-err" class="auth-error"></div>
-      <button type="button" class="btn-main auth-btn" onclick="handleLogin()">V&#224;o h&#7879; th&#7889;ng</button>
-      <p class="auth-note">B&#7841;n c&#243; th&#7875; d&#249;ng nhanh t&#224;i kho&#7843;n demo &#7903; tr&#234;n &#273;&#7875; v&#224;o th&#7917;.</p>
-    </div>
-    <div id="register-box" class="auth-panel">
-      <label class="auth-label" for="reg-user">T&#234;n &#273;&#259;ng nh&#7853;p m&#7899;i</label>
-      <input type="text" id="reg-user" class="auth-input" placeholder="Nh&#7853;p t&#234;n &#273;&#259;ng nh&#7853;p" autocomplete="username" maxlength="30">
-      <label class="auth-label" for="reg-pass">M&#7853;t kh&#7849;u</label>
-      <input type="password" id="reg-pass" class="auth-input" placeholder="Nh&#7853;p m&#7853;t kh&#7849;u" autocomplete="new-password" maxlength="50">
-      <label class="auth-label" for="reg-pass2">Nh&#7853;p l&#7841;i m&#7853;t kh&#7849;u</label>
-      <input type="password" id="reg-pass2" class="auth-input" placeholder="Nh&#7853;p l&#7841;i m&#7853;t kh&#7849;u" autocomplete="new-password" maxlength="50">
-      <div id="reg-err" class="auth-error"></div>
-      <button type="button" class="btn-main auth-btn" onclick="handleRegister()">T&#7841;o t&#224;i kho&#7843;n</button>
-      <p class="auth-note">T&#224;i kho&#7843;n &#273;&#259;ng k&#253; s&#7869; &#273;&#432;&#7907;c d&#249;ng l&#224;m t&#224;i kho&#7843;n &#273;&#259;ng nh&#7853;p cho ng&#432;&#7901;i d&#249;ng tr&#234;n m&#225;y n&#224;y.</p>
+
+    <div class="auth-card">
+      <svg class="auth-corner tl" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 34V10h8V2h24"/><path d="M8 28V16h8V8h12"/></svg>
+      <svg class="auth-corner tr" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 34V10h8V2h24"/><path d="M8 28V16h8V8h12"/></svg>
+      <svg class="auth-corner bl" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 34V10h8V2h24"/><path d="M8 28V16h8V8h12"/></svg>
+      <svg class="auth-corner br" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 34V10h8V2h24"/><path d="M8 28V16h8V8h12"/></svg>
+
+      <button type="button" class="auth-close" onclick="hideAuthScreen()" aria-label="&#272;&#243;ng">&times;</button>
+
+      <div class="auth-card-crest" aria-hidden="true">
+        <svg class="auth-lotus-svg" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 6c-4 6-6 12-6 17 0 2.5 2.7 4 6 4s6-1.5 6-4c0-5-2-11-6-17Z" fill="rgba(194,146,55,.22)"/>
+          <path d="M26 24c-6-1-11-5-13-11 6 1 11 4 14 9"/>
+          <path d="M38 24c6-1 11-5 13-11-6 1-11 4-14 9"/>
+          <path d="M22 26c-7 0-13-2-17-6 6-1 12 0 17 4"/>
+          <path d="M42 26c7 0 13-2 17-6-6-1-12 0-17 4"/>
+        </svg>
+      </div>
+
+      <h2 id="auth-card-heading" class="auth-title">&#272;&#258;NG NH&#7852;P</h2>
+
+      <div class="auth-fret-divider" aria-hidden="true">
+        <svg class="auth-fret-svg" viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 13V3h12v10H7V7h4v3"/>
+          <path d="M37 13V3H25v10h8V7h-4v3"/>
+        </svg>
+      </div>
+
+      <div class="auth-tabs" aria-hidden="true">
+        <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuth('login')">&#272;&#259;ng nh&#7853;p</button>
+        <button type="button" id="tab-register" class="auth-tab" onclick="switchAuth('register')">&#272;&#259;ng k&#253;</button>
+      </div>
+
+      <div id="login-box" class="auth-panel active">
+        <div class="auth-field">
+          <label class="auth-sr-only" for="login-user">T&#234;n &#273;&#259;ng nh&#7853;p</label>
+          <span class="auth-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>
+          </span>
+          <input type="text" id="login-user" class="auth-input" placeholder="T&#234;n &#273;&#259;ng nh&#7853;p" autocomplete="username" maxlength="30">
+        </div>
+
+        <div class="auth-field">
+          <label class="auth-sr-only" for="login-pass">M&#7853;t kh&#7849;u</label>
+          <span class="auth-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
+          </span>
+          <input type="password" id="login-pass" class="auth-input" placeholder="M&#7853;t kh&#7849;u" autocomplete="current-password" maxlength="50">
+          <button type="button" class="auth-eye-btn" onclick="toggleAuthPassword('login-pass', this)" aria-label="Hi&#7879;n m&#7853;t kh&#7849;u">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.7 10.7 0 0 1 12 19.5C5.6 19.5 2 12 2 12a21.8 21.8 0 0 1 5.06-6.94"/><path d="M9.9 4.24A10.4 10.4 0 0 1 12 4.5C18.4 4.5 22 12 22 12a21.8 21.8 0 0 1-3.16 4.59"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+        </div>
+
+        <div class="auth-options-row">
+          <label class="auth-remember">
+            <input type="checkbox" id="login-remember">
+            <span>Ghi nh&#7899; &#273;&#259;ng nh&#7853;p</span>
+          </label>
+          <button type="button" class="auth-forgot-link" onclick="showForgotPassword()">Qu&#234;n m&#7853;t kh&#7849;u?</button>
+        </div>
+
+        <div id="login-err" class="auth-error"></div>
+
+        <button type="button" class="btn-main auth-btn" onclick="handleLogin()">
+          <svg class="auth-btn-flourish left" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 10h14M16 10c4 0 4-6 8-6s4 4 1 6c3 2 3 6-1 6s-4-6-8-6Z"/><circle cx="7" cy="6" r="1.4" fill="currentColor"/><circle cx="7" cy="14" r="1.4" fill="currentColor"/></svg>
+          <span>&#272;&#258;NG NH&#7852;P</span>
+          <svg class="auth-btn-flourish right" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 10h14M16 10c4 0 4-6 8-6s4 4 1 6c3 2 3 6-1 6s-4-6-8-6Z"/><circle cx="7" cy="6" r="1.4" fill="currentColor"/><circle cx="7" cy="14" r="1.4" fill="currentColor"/></svg>
+        </button>
+
+        <svg class="auth-lotus-svg small" viewBox="0 0 64 32" fill="none" stroke="#c29237" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M32 6c-4 6-6 12-6 17 0 2.5 2.7 4 6 4s6-1.5 6-4c0-5-2-11-6-17Z" fill="rgba(194,146,55,.22)"/>
+          <path d="M26 24c-6-1-11-5-13-11 6 1 11 4 14 9"/>
+          <path d="M38 24c6-1 11-5 13-11-6 1-11 4-14 9"/>
+        </svg>
+
+        <p class="auth-switch-row">Ch&#432;a c&#243; t&#224;i kho&#7843;n? <button type="button" class="auth-switch-link" onclick="switchAuth('register')">&#272;&#259;ng k&#253;</button></p>
+
+        <button type="button" class="auth-demo" onclick="fillDemoAccount()" title="B&#7845;m &#273;&#7875; &#273;i&#7873;n nhanh">
+          <span>Demo: <strong>datascience</strong> / <strong>uneti</strong></span>
+        </button>
+      </div>
+
+      <div id="register-box" class="auth-panel">
+        <div class="auth-field">
+          <label class="auth-sr-only" for="reg-user">T&#234;n &#273;&#259;ng nh&#7853;p m&#7899;i</label>
+          <span class="auth-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>
+          </span>
+          <input type="text" id="reg-user" class="auth-input" placeholder="T&#234;n &#273;&#259;ng nh&#7853;p m&#7899;i" autocomplete="username" maxlength="30">
+        </div>
+
+        <div class="auth-field">
+          <label class="auth-sr-only" for="reg-pass">M&#7853;t kh&#7849;u</label>
+          <span class="auth-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
+          </span>
+          <input type="password" id="reg-pass" class="auth-input" placeholder="M&#7853;t kh&#7849;u (&#237;t nh&#7845;t 4 k&#253; t&#7921;)" autocomplete="new-password" maxlength="50">
+          <button type="button" class="auth-eye-btn" onclick="toggleAuthPassword('reg-pass', this)" aria-label="Hi&#7879;n m&#7853;t kh&#7849;u">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.7 10.7 0 0 1 12 19.5C5.6 19.5 2 12 2 12a21.8 21.8 0 0 1 5.06-6.94"/><path d="M9.9 4.24A10.4 10.4 0 0 1 12 4.5C18.4 4.5 22 12 22 12a21.8 21.8 0 0 1-3.16 4.59"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+        </div>
+
+        <div class="auth-field">
+          <label class="auth-sr-only" for="reg-pass2">Nh&#7853;p l&#7841;i m&#7853;t kh&#7849;u</label>
+          <span class="auth-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="m9.5 16 1.7 1.7 3.3-3.4"/></svg>
+          </span>
+          <input type="password" id="reg-pass2" class="auth-input" placeholder="Nh&#7853;p l&#7841;i m&#7853;t kh&#7849;u" autocomplete="new-password" maxlength="50">
+          <button type="button" class="auth-eye-btn" onclick="toggleAuthPassword('reg-pass2', this)" aria-label="Hi&#7879;n m&#7853;t kh&#7849;u">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.7 10.7 0 0 1 12 19.5C5.6 19.5 2 12 2 12a21.8 21.8 0 0 1 5.06-6.94"/><path d="M9.9 4.24A10.4 10.4 0 0 1 12 4.5C18.4 4.5 22 12 22 12a21.8 21.8 0 0 1-3.16 4.59"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+        </div>
+
+        <div id="reg-err" class="auth-error"></div>
+
+        <button type="button" class="btn-main auth-btn" onclick="handleRegister()">
+          <svg class="auth-btn-flourish left" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 10h14M16 10c4 0 4-6 8-6s4 4 1 6c3 2 3 6-1 6s-4-6-8-6Z"/><circle cx="7" cy="6" r="1.4" fill="currentColor"/><circle cx="7" cy="14" r="1.4" fill="currentColor"/></svg>
+          <span>T&#7840;O T&#192;I KHO&#7842;N</span>
+          <svg class="auth-btn-flourish right" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 10h14M16 10c4 0 4-6 8-6s4 4 1 6c3 2 3 6-1 6s-4-6-8-6Z"/><circle cx="7" cy="6" r="1.4" fill="currentColor"/><circle cx="7" cy="14" r="1.4" fill="currentColor"/></svg>
+        </button>
+
+        <svg class="auth-lotus-svg small" viewBox="0 0 64 32" fill="none" stroke="#c29237" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M32 6c-4 6-6 12-6 17 0 2.5 2.7 4 6 4s6-1.5 6-4c0-5-2-11-6-17Z" fill="rgba(194,146,55,.22)"/>
+          <path d="M26 24c-6-1-11-5-13-11 6 1 11 4 14 9"/>
+          <path d="M38 24c6-1 11-5 13-11-6 1-11 4-14 9"/>
+        </svg>
+
+        <p class="auth-switch-row">&#272;&#227; c&#243; t&#224;i kho&#7843;n? <button type="button" class="auth-switch-link" onclick="switchAuth('login')">&#272;&#259;ng nh&#7853;p</button></p>
+        <p class="auth-note">T&#224;i kho&#7843;n s&#7869; &#273;&#432;&#7907;c &#273;&#7891;ng b&#7897; tr&#7921;c ti&#7871;p qua h&#7879; th&#7889;ng Temporal Odyssey.</p>
+      </div>
+
+      <div class="auth-card-motif" aria-hidden="true">
+        <svg viewBox="0 0 360 40" fill="currentColor">
+          <path d="M76 26c22 10 116 12 162 2 14-3 26-9 34-16-8 1-16 5-25 8-30 10-112 9-144 0-9-3-18-7-27-8 4 5 8 10 0 14Z" opacity=".65"/>
+          <g opacity=".78">
+            <circle cx="116" cy="14" r="3"/><path d="M112 18h8l2 10h-12z"/>
+            <circle cx="136" cy="13" r="3"/><path d="M132 17h8l2 11h-12z"/>
+            <circle cx="156" cy="12" r="3"/><path d="M152 16h8l2 12h-12z"/>
+            <circle cx="176" cy="12" r="3"/><path d="M172 16h8l2 12h-12z"/>
+            <circle cx="196" cy="13" r="3"/><path d="M192 17h8l2 11h-12z"/>
+            <circle cx="216" cy="14" r="3"/><path d="M212 18h8l2 10h-12z"/>
+          </g>
+          <path d="M20 14c10-2 18-6 26-10-2 5-1 9 2 13-6-1-12-2-18 1 6 1 11 2 17 5-9-1-18-4-27-9Z" opacity=".6"/>
+          <path d="M340 14c-10-2-18-6-26-10 2 5 1 9-2 13 6-1 12-2 18 1-6 1-11 2-17 5 9-1 18-4 27-9Z" opacity=".6"/>
+        </svg>
+      </div>
     </div>
   </div>
- </div>
+</div>
 
 <div id="s-journal" class="screen">
   <div class="mapbar">
@@ -1488,9 +1618,10 @@
   </div>
 </div>
 
-<script defer src="./static-pages.js?v=ghpages-5"></script>
+<script defer src="./static-pages.js?v=ghpages-6"></script>
 <script defer src="./js/app.js?v=ghpages-2"></script>
 <script defer src="./cleanup.js?v=chatbot-stable1"></script>
 <script defer src="./js/catselect-polish.js?v=cattext-1"></script>
+<script defer src="./js/auth-ui.js?v=auth-v1"></script>
 </body>
 </html>
