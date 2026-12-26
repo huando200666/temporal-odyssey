@@ -193,6 +193,7 @@
   // ══════════════════════════════════════
 
   window.checkAuth = async function () {
+    if (window.temporalGuest && temporalGuest.isActive()) return temporalGuest.checkAuth();
     var authScreen = document.querySelector('.auth-screen') || document.getElementById('s-auth');
     var navInfo = document.getElementById('user-info-nav');
     var navUser = document.getElementById('nav-username');
