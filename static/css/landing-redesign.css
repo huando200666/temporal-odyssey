@@ -378,7 +378,10 @@
 
 /* ── Center Lockup (Emblem, Title, Subtitle, Lead, Buttons) ── */
 .landing-lockup {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -388,9 +391,9 @@
 }
 
 .landing-emblem-wrap {
-  width: clamp(66px, 6.2vw, 86px);
-  height: clamp(66px, 6.2vw, 86px);
-  margin-bottom: 10px;
+  width: clamp(58px, 5.2vw, 72px);
+  height: clamp(58px, 5.2vw, 72px);
+  margin-bottom: 8px;
   border-radius: 50%;
   padding: 3px;
   background: radial-gradient(circle, rgba(255, 250, 232, 0.92), rgba(195, 155, 72, 0.35));
@@ -410,7 +413,7 @@
   margin: 0 !important;
   font-family: 'Cinzel', 'Playfair Display', Georgia, serif !important;
   font-weight: 900 !important;
-  font-size: clamp(40px, 5.4vw, 72px) !important;
+  font-size: clamp(38px, 4.8vw, 60px) !important;
   line-height: 0.94 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
@@ -455,9 +458,9 @@
 }
 
 #s-landing .hsub {
-  margin: 10px 0 8px !important;
+  margin: 8px 0 6px !important;
   font-family: 'Playfair Display', Georgia, serif !important;
-  font-size: clamp(16px, 1.9vw, 23px) !important;
+  font-size: clamp(15px, 1.7vw, 20px) !important;
   font-weight: 800 !important;
   letter-spacing: 0.02em !important;
   text-transform: none !important;
@@ -490,12 +493,12 @@
 #s-landing .hdiv::after { right: 10px !important; }
 
 #s-landing .hdesc {
-  margin: 0 auto 20px !important;
+  margin: 0 auto 14px !important;
   max-width: 420px !important;
   font-family: 'Lora', 'Playfair Display', Georgia, serif !important;
   font-style: italic !important;
   font-weight: 600 !important;
-  font-size: clamp(14.5px, 1.45vw, 18px) !important;
+  font-size: clamp(14px, 1.3vw, 17px) !important;
   line-height: 1.45 !important;
   color: var(--to-slate) !important;
   text-shadow:
@@ -509,7 +512,7 @@
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 9px !important;
   width: 100%;
   animation: toFadeRise 0.8s 0.34s ease-out both;
 }
@@ -522,15 +525,15 @@
   justify-content: center !important;
   gap: 12px !important;
   min-width: min(100%, 312px) !important;
-  min-height: 56px !important;
-  padding: 0 44px !important;
+  min-height: 50px !important;
+  padding: 0 38px !important;
   border-radius: 999px !important;
   border: 2.5px solid var(--to-gold) !important;
   background: linear-gradient(180deg, var(--to-emerald-light) 0%, var(--to-emerald) 60%, #042822 100%) !important;
   background-size: auto !important;
   color: var(--to-ivory) !important;
   font-family: 'Playfair Display', Georgia, serif !important;
-  font-size: clamp(16px, 1.55vw, 19px) !important;
+  font-size: clamp(15px, 1.35vw, 17px) !important;
   font-weight: 800 !important;
   letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
@@ -732,6 +735,10 @@ body.portal-warping .portal-warp {
   }
 
   .landing-lockup {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
     padding-top: 0;
   }
 
