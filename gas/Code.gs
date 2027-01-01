@@ -117,6 +117,8 @@ function doPost(e) {
     }
 
     switch (action) {
+      case 'adventure':
+        return jsonOut_(handleAdventure_(ss,username,payload));
       case 'profile':
         return jsonOut_(handleGetProfile_(ss, username));
       case 'update_profile':
@@ -627,3 +629,173 @@ function jsonOut_(obj) {
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
+// Locked by doPost. Store the adventure and the reward marker in the same row
+// as XP so retrying an answer cannot credit it twice.
+function handleAdventure_(ss, username, payload) {
+  var c = ADVENTURE_LEVELS_[payload.stage];
+  if (!c || !Object.prototype.hasOwnProperty.call(ADVENTURE_LEVELS_, payload.stage))
+    return {ok:false,error:'Màn chưa được hỗ trợ'};
+  var cmd = payload.command || {}, found = findUserRow_(ss,username);
+  if (!found) return {ok:false,status:401,error:'Hãy đăng nhập lại.'};
+  var users=ss.getSheetByName(SHEET_USERS), row=found.rowIndex;
+  if(!users.getRange(1,10).getValue())users.getRange(1,10).setValue('adventures_json');
+  if(users.getRange(1,10).getValue()!=='adventures_json')throw Error('Cột J của Users đang được sử dụng.');
+  var cell=users.getRange(row,10), saves=JSON.parse(cell.getValue()||'{}');
+  var s=saves[c.id]||{id:c.id,sid:Utilities.getUuid(),pos:c.spawn,avatar:null,accepted:false,watched:0,ranges:[],viewed:false,found:[],attempts:0,completed:false,earned:0,cards:[],task:0};
+  var now=Date.now()/1000,awarded=0,xp=found.user.xp;
+  function check_(ok){if(!ok)throw Error('Tiến độ không hợp lệ. Hãy tải lại từ mốc đã lưu.');}
+  function near_(o){return Math.hypot(o.at[0]-s.pos[0],o.at[1]-s.pos[1])<=c.reach+.02;}
+  if(cmd.action!=='load')check_(cmd.sid===s.sid);
+  if(cmd.pos){
+    check_(Array.isArray(cmd.pos)&&cmd.pos.length===2&&cmd.pos.every(Number.isFinite)&&Math.hypot(cmd.pos[0],cmd.pos[1])<=c.bounds.radius+.01&&cmd.pos[0]<=c.bounds.coast+.01);
+    s.pos=cmd.pos;
+  }
+  switch(cmd.action){
+    case 'load':case 'save':break;
+    case 'start':
+      check_(cmd.avatar==='male'||cmd.avatar==='female');s.avatar=cmd.avatar;s.task=Math.max(s.task,1);break;
+    case 'accept':
+      check_(s.avatar&&near_(c.npc));s.accepted=true;s.task=Math.max(s.task,2);break;
+    case 'play':
+      check_(s.accepted);s.tick=now;break;
+    case 'pulse':
+      check_(s.accepted&&s.tick&&Number.isFinite(cmd.watched));
+      if(!s.viewed){
+        check_(cmd.watched-s.watched<=Math.min(14,now-s.tick+2));
+        s.tick=now;s.watched=Math.min(c.video.duration,Math.max(s.watched,cmd.watched));
+        s.ranges=[[0,s.watched]];
+        if(cmd.ended===true&&s.watched>=c.video.duration-c.video.tolerance){s.viewed=true;s.task=3;}
+      }
+      break;
+    case 'collect':
+      var item=c.items.find(function(i){return i.id===cmd.item;});
+      check_(s.viewed&&item&&near_(item));
+      if(s.found.indexOf(cmd.item)===-1)s.found.push(cmd.item);
+      if(s.found.length===c.items.length)s.task=Math.max(s.task,4);
+      break;
+    case 'answer':
+      if(s.completed)break;
+      check_(s.viewed&&near_(c.npc)&&s.found.length===c.items.length&&Number.isInteger(cmd.choice));
+      s.attempts++;
+      if(cmd.choice===c.quiz.correct){
+        var prior=getEventProgress_(ss,username)[c.id]||{};
+        var played=found.user.played;
+        if(!prior.completed&&!getUserJournal_(ss,username,60).some(function(e){return e.eventId===c.id&&e.type==='story'&&e.xpDelta>0;})){
+          awarded=c.xp;xp+=awarded;played[c.category]=Number(played[c.category]||0)+1;
+        }
+        s.earned=awarded;s.completed=true;s.task=5;
+        s.cards=c.cards.map(function(x){return x.name;});
+        saves[c.id]=s;
+        var range=users.getRange(row,4,1,7),values=range.getValues();
+        values[0][0]=xp;values[0][3]=JSON.stringify(played);values[0][5]=new Date().toISOString();values[0][6]=JSON.stringify(saves);
+        range.setValues(values);
+        SpreadsheetApp.flush();
+        appendJournal_(ss,username,{entry_type:'complete',title:c.title,category:c.category,event_id:c.id,xp_delta:awarded,details:'Nhập vai · Khôi phục ký ức'});
+      }
+      break;
+    default:throw Error('Thao tác không hợp lệ');
+  }
+  saves[c.id]=s;cell.setValue(JSON.stringify(saves));
+  SpreadsheetApp.flush();
+  return {ok:true,data:{state:s,xp:xp,awarded:awarded}};
+}
+
+// GENERATED ADVENTURE LEVELS
+var ADVENTURE_LEVELS_ = {
+  "laclong": {
+    "id": "laclong",
+    "title": "Huyền thoại Rồng Tiên",
+    "chapter": "Huyền Thoại · 01",
+    "category": "myth",
+    "next": "autien",
+    "xp": 25,
+    "map": "coast",
+    "spawn": [
+      0,
+      14
+    ],
+    "bounds": {
+      "radius": 26,
+      "coast": 22
+    },
+    "reach": 3.2,
+    "npc": {
+      "id": "keeper",
+      "name": "Người giữ ký ức",
+      "at": [
+        0,
+        1
+      ],
+      "line": "Chào người du hành! Con có biết vì sao người Việt thường nhắc đến nguồn gốc con Rồng cháu Tiên không? Hãy cùng ta trở về buổi đầu của câu chuyện."
+    },
+    "video": {
+      "field": "vidUrl",
+      "duration": 189.219,
+      "tolerance": 0.15,
+      "heartbeat": 4
+    },
+    "quiz": {
+      "field": "scene",
+      "answers": "choices",
+      "correct": 0
+    },
+    "tasks": [
+      "Bước qua cổng thời gian",
+      "Gặp Người giữ ký ức",
+      "Xem phim nguồn cội",
+      "Tìm ba mảnh ký ức",
+      "Trở về gặp người giữ ký ức",
+      "Hoàn thành hành trình"
+    ],
+    "items": [
+      {
+        "id": "eggs",
+        "name": "Bọc trăm trứng",
+        "at": [
+          0,
+          -14
+        ],
+        "zone": "Vườn nguồn cội",
+        "text": "Theo truyền thuyết, Âu Cơ sinh ra một bọc trăm trứng, nở thành một trăm người con. Hình ảnh cùng một bọc gợi nhắc hai tiếng “đồng bào”."
+      },
+      {
+        "id": "sea",
+        "name": "Biển cả",
+        "at": [
+          20,
+          -3
+        ],
+        "zone": "Bờ biển phía đông",
+        "text": "Lạc Long Quân thuộc nòi Rồng. Trong truyện, năm mươi người con theo cha xuống biển. Dù ở xa, họ vẫn nhớ lời hẹn giúp đỡ lẫn nhau."
+      },
+      {
+        "id": "forest",
+        "name": "Núi rừng",
+        "at": [
+          -18,
+          -5
+        ],
+        "zone": "Sườn núi phía tây",
+        "text": "Trong truyền thuyết, năm mươi người con theo mẹ Âu Cơ lên núi. Hai ngả đường vẫn nối những người con cùng nguồn cội."
+      }
+    ],
+    "cards": [
+      {
+        "name": "Lạc Long Quân",
+        "symbol": "sea",
+        "text": "Nòi Rồng · Miền biển"
+      },
+      {
+        "name": "Âu Cơ",
+        "symbol": "forest",
+        "text": "Dòng Tiên · Non cao"
+      },
+      {
+        "name": "Bọc trăm trứng",
+        "symbol": "eggs",
+        "text": "Cội nguồn · Đồng bào"
+      }
+    ]
+  }
+};

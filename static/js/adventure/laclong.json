@@ -1,0 +1,15 @@
+{
+  "id":"laclong","title":"Huyền thoại Rồng Tiên","chapter":"Huyền Thoại · 01",
+  "category":"myth","next":"autien","xp":25,"map":"coast","spawn":[0,14],
+  "bounds":{"radius":26,"coast":22},"reach":3.2,
+  "npc":{"id":"keeper","name":"Người giữ ký ức","at":[0,1],"line":"Chào người du hành! Con có biết vì sao người Việt thường nhắc đến nguồn gốc con Rồng cháu Tiên không? Hãy cùng ta trở về buổi đầu của câu chuyện."},
+  "video":{"field":"vidUrl","duration":189.219,"tolerance":0.15,"heartbeat":4},
+  "quiz":{"field":"scene","answers":"choices","correct":0},
+  "tasks":["Bước qua cổng thời gian","Gặp Người giữ ký ức","Xem phim nguồn cội","Tìm ba mảnh ký ức","Trở về gặp người giữ ký ức","Hoàn thành hành trình"],
+  "items":[
+    {"id":"eggs","name":"Bọc trăm trứng","at":[0,-14],"zone":"Vườn nguồn cội","text":"Theo truyền thuyết, Âu Cơ sinh ra một bọc trăm trứng, nở thành một trăm người con. Hình ảnh cùng một bọc gợi nhắc hai tiếng “đồng bào”."},
+    {"id":"sea","name":"Biển cả","at":[20,-3],"zone":"Bờ biển phía đông","text":"Lạc Long Quân thuộc nòi Rồng. Trong truyện, năm mươi người con theo cha xuống biển. Dù ở xa, họ vẫn nhớ lời hẹn giúp đỡ lẫn nhau."},
+    {"id":"forest","name":"Núi rừng","at":[-18,-5],"zone":"Sườn núi phía tây","text":"Trong truyền thuyết, năm mươi người con theo mẹ Âu Cơ lên núi. Hai ngả đường vẫn nối những người con cùng nguồn cội."}
+  ],
+  "cards":[{"name":"Lạc Long Quân","symbol":"sea","text":"Nòi Rồng · Miền biển"},{"name":"Âu Cơ","symbol":"forest","text":"Dòng Tiên · Non cao"},{"name":"Bọc trăm trứng","symbol":"eggs","text":"Cội nguồn · Đồng bào"}]
+}

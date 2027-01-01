@@ -20,7 +20,7 @@
     button.querySelector('span').textContent = enabled ? 'Nhạc: Bật' : 'Nhạc: Tắt';
   }
   function videoPlaying() {
-    if (document.querySelector('#vmodal.open')) return true;
+    if (document.body.classList.contains('adventure-film') || document.querySelector('#vmodal.open')) return true;
     return Array.from(document.querySelectorAll('video')).some(function (video) { return !video.paused && !video.ended; });
   }
   function shouldPlay() { return enabled && unlocked && !document.hidden && !videoPlaying(); }
@@ -75,5 +75,6 @@
   if (modal) new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('pagehide', pause);
   window.addEventListener('pageshow', sync);
+  window.addEventListener('adventure-audio', sync);
   render();
 })();

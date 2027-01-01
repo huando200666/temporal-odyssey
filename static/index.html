@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="/static/runtime-config.js"></script>
+<script src="/static/runtime-config.js?v=adventure-1"></script>
 <script src="/static/js/hosting.js"></script>
 <title>Temporal Odyssey — Hành Trình Xuyên Lịch Sử Việt Nam</title>
 <meta name="description" content="Temporal Odyssey — Game học lịch sử Việt Nam qua trải nghiệm tương tác. Khám phá truyền thuyết, chiến trận và triều đại qua quiz, sự kiện và AI chatbot.">
@@ -68,6 +68,15 @@
 <link rel="stylesheet" href="/static/css/heritage-theme.css?v=heritage-v1">
 <link rel="stylesheet" href="/static/css/landing-redesign.css?v=landing-fit-2">
 <link rel="stylesheet" href="/static/css/journey-redesign.css?v=journey-v1">
+<style>
+#legend-explore[hidden]{display:none!important}
+#legend-explore:not([hidden]){margin:0 auto 14px!important;display:block!important}
+#legend-explore:not([hidden]) + #legend-start{background:#fff8df!important;color:#13534b!important;border:1px solid #956828!important;text-shadow:none!important}
+#evbody .explore-link{cursor:pointer;background:#13534b;color:#fff6c8;padding:12px 18px;border:1px solid #b69255;border-radius:12px;font-weight:700;margin-left:auto}
+body.play-adventure{overflow:hidden}
+body.play-adventure > :not(#adventure-root){visibility:hidden!important;pointer-events:none!important}
+#adventure-root{position:fixed;inset:0;z-index:2147483647;background:#0a2423;color:#fff0c1;display:grid;place-items:center;font:18px Georgia,serif}
+</style>
 </head>
 <body>
 <div id="toast"></div>
@@ -1499,6 +1508,7 @@
   <h2 id="legend-detail-title"></h2>
   <p id="legend-detail-year" class="legend-detail-year"></p>
   <p id="legend-detail-story" class="legend-detail-story"></p>
+  <button type="button" id="legend-explore" class="heritage-action" hidden>Nhập vai khám phá · 3D</button>
   <button type="button" id="legend-start" class="heritage-action">Bắt đầu câu chuyện</button>
   <p id="legend-detail-note" class="legend-detail-note"></p>
 </dialog>
@@ -1717,7 +1727,8 @@
   </div>
 </div>
 
-<script defer src="/static/js/app.js?v=guest-1"></script>
+<script defer src="/static/js/adventure-entry.js?v=1"></script>
+<script defer src="/static/js/app.js?v=adventure-1"></script>
 <script defer src="/static/api-layer.js?v=guest-1"></script>
 <audio id="background-music" src="/static/assets/audio/lost-memories-of-vietnam.mp3" loop preload="none"></audio>
 <button type="button" id="music-toggle" aria-label="Tắt nhạc nền" aria-pressed="true" title="Tắt nhạc nền">
@@ -1728,8 +1739,8 @@
 <script defer src="/static/js/catselect-polish.js?v=cattext-1"></script>
 <script defer src="/static/js/auth-ui.js?v=auth-v1"></script>
 <script defer src="/static/js/landing-fx.js?v=landing-v1"></script>
-<script defer src="/static/js/journey-map.js?v=journey-v1"></script>
+<script defer src="/static/js/journey-map.js?v=adventure-1"></script>
 <script defer src="/static/js/guest-mode.js?v=guest-1"></script>
-<script defer src="/static/js/background-music.js?v=music-1"></script>
+<script defer src="/static/js/background-music.js?v=adventure-1"></script>
 </body>
 </html>

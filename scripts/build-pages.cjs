@@ -27,7 +27,14 @@ function walk(dir) {
   }
 }
 walk(path.join(out,'static'));
-const html=fs.readFileSync(path.join(out,'static/index.html'),'utf8').replace('<head>','<head>\n<script>window.TEMPORAL_STATIC_HOST = true;</script>');
+let html=fs.readFileSync(path.join(out,'static/index.html'),'utf8').replace('<head>','<head>\n<script>window.TEMPORAL_STATIC_HOST = true;</script>');
+// Optional bridge taken from the deployed gh-pages branch. Avoid mixing transports.
+if (process.argv.includes('--gas')) {
+  fs.copyFileSync(path.join(root,'gas/static-pages.js'),path.join(out,'static-pages.js'));
+  fs.mkdirSync(path.join(out,'data'),{recursive:true});
+  fs.copyFileSync(path.join(root,'data/quiz_bank.json'),path.join(out,'data/quiz_bank.json'));
+  html=html.replace('<script defer src="./static/js/adventure-entry.js','<script defer src="./static-pages.js"></script>\n<script defer src="./static/js/adventure-entry.js');
+}
 fs.writeFileSync(path.join(out,'index.html'),html);
 // The canonical entry point is the root index; avoid a second broken relative entry.
 fs.writeFileSync(path.join(out,'static/index.html'),'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../"><title>Temporal Odyssey</title><a href="../">Temporal Odyssey</a>');
