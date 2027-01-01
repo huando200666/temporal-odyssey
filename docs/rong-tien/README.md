@@ -2,7 +2,9 @@
 
 Bản thử nghiệm miễn phí cho màn Lạc Long Quân và Âu Cơ. Nhánh `feature/rong-tien-adventure` dựa trên `67b21f364bc3a9fb83760e067fb5fae629b7c1a5`. Đây là truyền thuyết dân gian. Nhà sàn, phục trang và phong cảnh là hình ảnh tái dựng cách điệu. Người giữ ký ức cùng các mảnh ký ức là chi tiết trò chơi hư cấu.
 
-![Chọn nhân vật trên máy tính](Hero.jpg)
+[Xem nâng cấp ánh sáng, ảnh trước và sau cùng kết quả kiểm thử mới](../anh-sang/README.md)
+
+![Chọn nhân vật trên máy tính](../anh-sang/Start.jpg)
 
 ## Chơi thử nhanh
 
@@ -19,7 +21,7 @@ Bản thử nghiệm miễn phí cho màn Lạc Long Quân và Âu Cơ. Nhánh `
 Chọn nhân vật rồi đi tới người đội nón. Nếu chưa rõ hướng, dùng **Dẫn đường**. Khi đến gần, bấm **Trò chuyện** rồi **Hãy kể cho tôi nghe**. Phim chính dài 3 phút 09 giây. Sau khi xem, đến ba địa điểm, nhận từng mảnh rồi quay lại người giữ ký ức. Đáp án sai có thể thử lại hoặc xem lại phim. Hoàn thành mở ba thẻ, ghi nhật ký và cho phép chuyển tới Sự tích bánh chưng bánh dày theo quy tắc lượt chơi sẵn có. Màn nhập vai không trừ lượt.
 
 ![Hai lựa chọn trên bản đồ](Map.jpg)
-![Làng cổ từ cổng thời gian](Village.jpg)
+![Làng cổ từ cổng thời gian](../anh-sang/Play.jpg)
 ![Hội thoại với người giữ ký ức](Keeper.jpg)
 
 [Chọn nhân vật trên điện thoại](mobile-select.jpg) · [Điện thoại dọc](mobile-game.jpg) · [Điện thoại ngang](mobile-land.jpg) · [Kết quả kiểm thử và giới hạn](TESTS.md)

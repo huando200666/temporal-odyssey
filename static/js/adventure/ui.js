@@ -1,4 +1,7 @@
 const icons = {
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5',
+  dusk: 'M2 16h20M5 20h14M6 16a6 6 0 0 1 12 0M12 3v4M4 7l2 2M18 9l2-2',
+  moon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11ZM18 2v6M15 5h6',
   book: 'M12 6C8 3 5 3 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14 M6 9l2 .4M16 9l2-.4M6 13l2 .4M16 13l2-.4',
   bag: 'M5 8a7 7 0 0 1 14 0l2 11q0 2-2 2H5q-2 0-2-2L5 8ZM9 4V2h6v2M7 19v-6h10v6M7 9h10',
   pause: 'M8 5v14m8-14v14',
@@ -18,12 +21,8 @@ export const btn = (cmd, txt, cls = '') => `<button class="${cls}" data-cmd="${c
 export const round = (cmd, label, k = cmd) =>
   `<button data-cmd="${cmd}" class="round" aria-label="${label}" title="${label}">${icon(k)}</button>`;
 export function emblem() {
-  const spikes = Array.from(
-    { length: 16 },
-    (_, i) =>
-      `<path transform="rotate(${i * 22.5})" d="M-5 -11 L0 -25 L5 -11Z" fill="currentColor"/><path transform="rotate(${i * 22.5})" d="M-4 -30 L0 -26 L4 -30Z" fill="currentColor"/>`,
-  ).join('');
-  return `<svg class="seal" viewBox="-34 -34 68 68"><circle r="33" stroke="currentColor" fill="none"/><circle r="31" stroke="currentColor" fill="none"/><circle r="13" fill="currentColor"/>${spikes}</svg>`;
+  const file = new URL('../../assets/images/icons/icon-2.jpg?v=icon2-1', import.meta.url);
+  return `<img class="seal" src="${file.href}" alt="Biểu trưng Temporal Odyssey">`;
 }
 export function layout(c) {
   return `<canvas class="canvas"></canvas><div class="shade"></div>
@@ -38,8 +37,17 @@ export function layout(c) {
  </section><div class="intro" hidden><small>${c.chapter}</small><h1>${c.title}</h1></div>
  <div class="flare" hidden></div><section class="panel" hidden></section><p class="notice" role="status" hidden></p>`;
 }
-export function selection(c, save, avatar) {
-  return `<div class="select"><div class="brand">${emblem()} TEMPORAL ODYSSEY</div>
+export function settings(level, hour) {
+  const labels = ['Bình minh', 'Hoàng hôn', 'Đêm trăng'];
+  return `<div class="render-settings">
+  <div class="hours" role="group" aria-label="Ánh sáng">
+    ${['sun', 'dusk', 'moon'].map((k, i) => `<button type="button" title="${labels[i]}" aria-label="${labels[i]}" aria-pressed="${hour === i}" data-hour="${i}">${icon(k)}<span>${labels[i]}</span></button>`).join('')}
+  </div>
+  <label class="detail"><span>Đồ họa</span><select aria-label="Đồ họa">${['Thấp', 'Cân bằng', 'Cao'].map((n, i) => `<option value="${i}" ${i === level ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  </div>`;
+}
+export function selection(c, save, avatar, level, hour) {
+  return `<div class="select"><div class="mast"><div class="brand">${emblem()} TEMPORAL ODYSSEY</div>${settings(level, hour)}</div>
  <div class="selection-copy"><small>HÀNH TRÌNH 01　/　HUYỀN THOẠI</small>
  <h1>Huyền thoại<br><em>Rồng Tiên</em></h1>
  <p>Lần theo dấu chân Lạc Long Quân và Âu Cơ.<br>Khôi phục ba mảnh ký ức về nguồn cội.</p>

@@ -13,10 +13,22 @@ Bản nâng cấp chỉ thêm và sửa tệp. Kho video, nhạc, hình nền v�
 - `static/js/journey-map.js`
 - `static/runtime-config.js`
 
-## Đã thêm (34)
+## Đã thêm (51)
 
 - `Choi-thu.cmd`
 - `adventure.py`
+- `docs/anh-sang/Dusk.jpg`
+- `docs/anh-sang/Moon.jpg`
+- `docs/anh-sang/Play.jpg`
+- `docs/anh-sang/README.md`
+- `docs/anh-sang/Start.jpg`
+- `docs/anh-sang/mobile.jpg`
+- `docs/anh-sang/path.jpg`
+- `docs/anh-sang/sea-new.jpg`
+- `docs/anh-sang/seaNight.jpg`
+- `docs/anh-sang/sunset.jpg`
+- `docs/anh-sang/village-new.jpg`
+- `docs/anh-sang/water.jpg`
 - `docs/rong-tien/FILES.md`
 - `docs/rong-tien/Hero.jpg`
 - `docs/rong-tien/Keeper.jpg`
@@ -35,9 +47,13 @@ Bản nâng cấp chỉ thêm và sửa tệp. Kho video, nhạc, hình nền v�
 - `scripts/preview-adventure.cjs`
 - `static/js/adventure-entry.js`
 - `static/js/adventure/audio.js`
+- `static/js/adventure/coast.js`
 - `static/js/adventure/controls.js`
+- `static/js/adventure/craft.js`
 - `static/js/adventure/engine.js`
+- `static/js/adventure/foliage.js`
 - `static/js/adventure/laclong.json`
+- `static/js/adventure/lighting.js`
 - `static/js/adventure/models.js`
 - `static/js/adventure/progress.js`
 - `static/js/adventure/style.css`
@@ -48,4 +64,5 @@ Bản nâng cấp chỉ thêm và sửa tệp. Kho video, nhạc, hình nền v�
 - `static/js/adventure/world.js`
 - `test/ui/adventure-flow.cjs`
 - `test/ui/adventure-gas.cjs`
+- `test/ui/adventure-lighting.cjs`
 - `test/ui/adventure_api_test.py`

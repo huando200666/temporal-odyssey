@@ -166,8 +166,13 @@ button:disabled {
   color: var(--ivory);
 }
 .seal {
-  width: 46px;
-  height: 46px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #ebc988cc,
+    0 0 17px #ffc45c40;
+  object-fit: contain;
+  width: 51px;
+  height: 51px;
   color: var(--gold);
 }
 .selection-copy {
@@ -840,5 +845,141 @@ kbd {
   }
   .panel[data-mode='talk'] small {
     font-size: 9px;
+  }
+}
+
+.mast,
+.render-settings,
+.hours,
+.detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mast {
+  gap: 14px;
+}
+.render-settings {
+  gap: 12px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.hours,
+.detail {
+  background: #051f22cf;
+  border: 1px solid #f0d68d69;
+  border-radius: 28px;
+  padding: 4px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px #071e231a;
+}
+.hours button {
+  background: none;
+  border: 0;
+  min-width: 38px;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 24px;
+  color: var(--ivory);
+  gap: 7px;
+}
+.hours button svg {
+  width: 19px;
+  height: 19px;
+}
+.hours button[aria-pressed='true'] {
+  background: linear-gradient(120deg, #ffe9b0, #eeb968);
+  color: #222b23;
+  box-shadow: 0 0 17px #ffc25d29;
+}
+.hours button[aria-pressed='false'] span {
+  display: none;
+}
+.hours button:hover {
+  box-shadow: 0 0 0 1px #f4ca78a8 inset;
+}
+.detail {
+  padding: 4px 10px 4px 16px;
+  gap: 6px;
+}
+.detail select {
+  width: auto;
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  min-height: 36px;
+  padding: 4px;
+}
+.detail option {
+  background: #0c302f;
+  color: var(--ivory);
+}
+.panel[data-mode='pause'] .render-settings {
+  margin: 15px 0;
+  gap: 6px;
+}
+@media (max-width: 900px) {
+  .detail span {
+    display: none;
+  }
+  .detail {
+    padding: 4px 8px;
+  }
+  .brand {
+    letter-spacing: 0.13em;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .mast {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .render-settings {
+    gap: 6px;
+  }
+  .hours button {
+    font-size: 12px;
+    padding: 5px 8px;
+    min-height: 33px;
+    min-width: 36px;
+  }
+  .detail select {
+    font-size: 12px;
+    min-height: 33px;
+  }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  .select footer {
+    top: auto;
+    bottom: 3vh;
+  }
+  .render-settings {
+    gap: 6px;
+  }
+  .hours button,
+  .detail select {
+    font-size: 12px;
+    min-height: 32px;
+    min-width: 32px;
+    padding: 5px 7px;
+  }
+  .hours button span {
+    display: none;
+  }
+}
+@media (max-width: 540px) and (orientation: landscape) {
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 360px) {
+  .hours button span {
+    display: none;
   }
 }

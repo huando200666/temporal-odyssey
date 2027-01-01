@@ -1,5 +1,7 @@
 # Kiểm thử demo Rồng Tiên
 
+Báo cáo dưới đây ghi lại bản đầu tiên. [Xem kết quả của bản nâng cấp đồ họa](../anh-sang/README.md#kiểm-thử).
+
 Kiểm thử cục bộ trên Linux, Chromium Headless 143 với WebGL 2 qua SwiftShader, Playwright, Python 3.12, FastAPI và SQLite cách ly. Không dùng tài khoản cá nhân hay ghi dữ liệu lên hệ thống đang hoạt động. Không phát hành lên Pages hoặc thay thế Apps Script của người dùng.
 
 ## Kết quả

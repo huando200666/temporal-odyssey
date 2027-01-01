@@ -1,3 +1,7 @@
+import { foliage } from './foliage.js';
+import { drum, shimmer } from './craft.js';
+import { lighting, film, noise } from './lighting.js';
+import { sea, maritime } from './coast.js';
 import * as T from './vendor/three.js';
 import { actor, group, primitives, V } from './models.js';
 const { cos, sin, PI, abs, max, min, hypot } = Math,
@@ -6,12 +10,16 @@ const clamp = (v, a = 0, b = 1) => min(b, max(a, v));
 export function world(canvas, cfg, quality) {
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: quality > 0,
+    antialias: false,
     powerPreference: 'high-performance',
   });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(51, 1, 0.08, 270);
-  const kit = primitives(),
+  const time = { value: 0 };
+  const atmosphere = lighting(scene, time);
+  const { sun, sky, uniforms } = atmosphere;
+  renderer.info.autoReset = false;
+  const kit = primitives(uniforms),
     { part: p, beam, batch } = kit;
   const land = group(scene),
     grove = group(scene),
@@ -55,41 +63,13 @@ export function world(canvas, cfg, quality) {
       b.depth ? abs(x - b.x) < b.r + r && abs(z - b.z) < b.depth + r : hypot(x - b.x, z - b.z) < r + b.r,
     );
   }
-  const fill = new T.DirectionalLight(0xffefdb, 0.68);
-  fill.position.set(5, 9, 16);
-  scene.add(fill);
-  const hemi = new T.HemisphereLight(0xfff9e4, 0x8d9e99, 1.78),
-    sun = new T.DirectionalLight(0xffe4ac, 2.05);
-  sun.position.set(-21, 29, -12);
-  sun.castShadow = true;
-  scene.add(sun, hemi);
-  Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 31, bottom: -31, near: 0.2, far: 90 });
-  sun.shadow.bias = -0.00042;
-  sun.shadow.normalBias = 0.028;
-  sun.shadow.radius = 2.2;
-  scene.fog = new T.FogExp2(0xc0dbcc, 0.022);
-  const time = { value: 0 };
-  const sky = new T.Mesh(
-    new T.SphereGeometry(185, 40, 22),
-    new T.ShaderMaterial({
-      side: T.BackSide,
-      depthWrite: false,
-      uniforms: { time },
-      vertexShader: `varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 dir;uniform float time;
-  float hash(vec2 p){return fract(sin(dot(p,vec2(41.,97.)))*31592.12);}
-  float n(vec2 p){vec2 f=fract(p);f=f*f*(3.-2.*f);vec2 a=floor(p);
-  return mix(mix(hash(a),hash(a+vec2(1,0)),f.x),mix(hash(a+vec2(0,1)),hash(a+vec2(1)),f.x),f.y);}
-  void main(){vec3 d=normalize(dir);float h=max(0.,d.y);
-  vec3 c=mix(vec3(.99,.91,.69),vec3(.18,.58,.79),smoothstep(0.,.52,h));
-  vec2 uv=d.xz/(.08+h)*2.+time*.015;float v=n(uv)*.55+n(uv*2.)*.24+n(uv*4.)*.14+n(uv*9.)*.07;
-  c=mix(c,vec3(1.,.975,.878),smoothstep(.48,.68,v)*smoothstep(.04,.3,h)*.89);
-  float s=max(0.,dot(d,normalize(vec3(.44,.32,-1.))));
-  c+=vec3(1.,.65,.24)*(.46*pow(s,12.)+.37*pow(s,180.)+smoothstep(.998,.9985,s));
-  gl_FragColor=vec4(c,1.);}`,
-    }),
-  );
-  scene.add(sky);
+  const post = film(renderer, atmosphere);
+  const water = sea(scene, renderer, sky, uniforms);
+  dynamic.push(maritime(scene, kit, time));
+
+  function setLight(value) {
+    atmosphere.choose(value);
+  }
   // Continuous elevation mesh with seeded soil, sand, grass and meandering trails.
   const grid = quality === 0 ? 105 : 182;
   const ground = new T.PlaneGeometry(72, 72, grid, grid);
@@ -101,48 +81,61 @@ export function world(canvas, cfg, quality) {
       z = pos.getZ(i),
       y = height(x, z);
     pos.setY(i, y);
-    const c = new T.Color(0x618839).lerp(
-      new T.Color(0xa3b449),
+    const c = new T.Color(0x326b38).lerp(
+      new T.Color(0x87a53a),
       0.46 + 0.26 * sin(x * 0.8 + cos(z)) + 0.22 * sin(z * 1.2),
     );
-    c.lerp(new T.Color(0xd5a664), clamp((1.82 - path(x, z) + rand() * 0.4) * 1.47));
+    c.lerp(new T.Color(0xdba365), clamp((1.82 - path(x, z) + rand() * 0.4) * 1.47));
     c.lerp(new T.Color(0xf1d294), clamp((x - 15.8) * 0.42 + sin(z) * 0.21));
     c.multiplyScalar(0.87 + rand() * 0.18);
     colors.push(...c.toArray());
   }
   ground.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   ground.computeVertexNormals();
+  const economy = { value: 0 };
   const groundMat = new T.MeshLambertMaterial({ vertexColors: true });
   groundMat.onBeforeCompile = (s) => {
+    s.uniforms.night = uniforms.night;
+    s.uniforms.economy = economy;
     s.vertexShader =
-      'varying vec3 soil;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n soil=position;');
-    s.fragmentShader =
-      'varying vec3 soil;\n' +
-      s.fragmentShader.replace(
-        '#include <color_fragment>',
-        '#include <color_fragment>\n diffuseColor.rgb*=.92+.16*fract(sin(dot(floor(soil.xz*55.),vec2(121.3,43.1)))*4375.1);',
+      'attribute vec3 ambientField; varying vec3 pool,soil;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n soil=position;pool=ambientField;',
       );
+    s.fragmentShader =
+      'uniform float night,economy; varying vec3 pool,soil;\n' +
+      noise +
+      '\n' +
+      s.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+       vec2 uv=soil.xz;
+       if(economy>.5){
+        diffuseColor.rgb*=.84+.32*valueNoise(uv*5.);
+       }else{
+       float dust=valueNoise(uv*31.);
+       float grit=valueNoise(uv*9.+dust*.86);
+       float macro=fbm(uv*1.78);
+       float sunflecks=valueNoise(uv*3.14+grit*.32);
+       float patches=.49+.63*macro+.21*grit+.19*dust;
+       patches+=.31*smoothstep(.63,.83,sunflecks);
+       diffuseColor.rgb*=patches;
+       diffuseColor.rgb+=vec3(.09,.08,.045)*smoothstep(.79,.94,grit)*dust;}`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+       outgoingLight*=pool.x;
+       outgoingLight+=diffuseColor.rgb*vec3(1.,.55,.13)*pool.y*(.075+.97*night);
+       outgoingLight+=vec3(.045,.205,.15)*pool.z;
+       #include <opaque_fragment>`,
+        );
   };
   const earth = new T.Mesh(ground, groundMat);
   earth.receiveShadow = true;
   scene.add(earth);
-  const water = new T.Mesh(
-    new T.PlaneGeometry(260, 260, 54, 54).rotateX(-PI / 2),
-    new T.ShaderMaterial({
-      uniforms: { time },
-      vertexShader: `uniform float time;varying vec3 v;
-   void main(){v=position;v.y+=.095*sin(v.x*1.5+v.z*.5+time*1.2);gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
-      fragmentShader: `varying vec3 v; uniform float time;
-   void main(){float a=sin(v.x*4.+2.*sin(v.z*1.7+time)+1.75*time)*sin(v.z*12.+time*.68+v.x*1.6);
-   float f=distance(cameraPosition.xz,v.xz);
-   vec3 c=mix(vec3(.18,.71,.68),vec3(.06,.42,.55),smoothstep(23.,38.,v.x));
-   c+=.12*a+.54*smoothstep(.87,1.,a)+.4*smoothstep(.93,1.,sin(v.x*3.+time*1.8+sin(v.z)))*(1.-smoothstep(23.,26.,v.x));
-   gl_FragColor=vec4(mix(c,vec3(.77,.86,.8),smoothstep(12.,96.,f)),1.);}`,
-    }),
-  );
-  water.position.y = -1.62;
-  scene.add(water);
   // Karst ridges, layered with distance fog. Each silhouette has its own taper.
   for (let i = 0; i < 78; i++) {
     const a = i * 2.4,
@@ -177,6 +170,8 @@ export function world(canvas, cfg, quality) {
     );
     block(x * 0.95, z * 0.95, 3.25);
   }
+  const amber = new T.MeshBasicMaterial({ color: new T.Color(2.01, 0.42, 0.01) });
+  const lamps = [];
   const wood = 0x603820,
     light = 0xbb7339,
     reeds = 0xda9e4d,
@@ -186,6 +181,7 @@ export function world(canvas, cfg, quality) {
       g = group(land, x, y, z);
     g.rotation.y = (sign * PI) / 2;
     block(x, z, 2.52, 3.7);
+    lamps.push([x + sign * 3.58, z]);
     block(x + sign * 3.22, z, 1.11, 1.1);
     for (const i of [-1, 1])
       for (let j = -3; j <= 3; j += 1.5) {
@@ -198,7 +194,13 @@ export function world(canvas, cfg, quality) {
       p(g, 'box', i % 3 ? 0xa96832 : 0x8e522f, i * 0.185, 2.25, 1.25, 0.147, 2.04, 0.11);
     p(g, 'box', deep, 0, 2.1, 1.36, 1.31, 1.81, 0.15);
     for (const i of [-1, 1]) {
-      p(g, 'box', deep, i * 1.97, 2.37, 1.34, 1.25, 0.94, 0.12);
+      p(g, 'box', amber, i * 1.97, 2.37, 1.34, 1.25, 0.94, 0.12);
+      for (const h of [2.12, 2.57]) p(g, 'box', wood, i * 1.97, h, 1.43, 1.32, 0.057, 0.091);
+      const lx = i * 0.97;
+      p(g, 'stick', wood, lx, 2.81, 2.39, 0.038, 0.7, 0.038);
+      p(g, 'egg', amber, lx, 2.58, 2.39, 0.346, 0.48, 0.35);
+      for (const h of [2.36, 2.8]) p(g, 'stick', deep, lx, h, 2.39, 0.224, 0.052, 0.224);
+      p(g, 'stick', 0xbc3419, lx, 2.235, 2.39, 0.047, 0.214, 0.047);
       for (let j = -2; j <= 2; j++)
         p(g, 'box', wood, i * 1.97 + j * 0.223, 2.4, 1.44, 0.071, 0.97, 0.11);
       for (let j = 0; j < 8; j++)
@@ -227,6 +229,12 @@ export function world(canvas, cfg, quality) {
       p(g, 'box', 0xffc951, i * 2.94, 2.44, 2.031, 0.281, 0.281, 0.04, PI / 4);
     }
     p(g, 'stick', wood, 0, 5.44, 0, 0.24, 8, 0.24, PI / 2);
+    for (const j of [-1, 1]) {
+      beam(g, 'stick', deep, [j * 0.63, 1.041, 2.26], [j * 0.63, -0.16, 4.14], 0.17);
+      for (let k = -8; k <= 8; k++)
+        p(g, 'box', k % 2 ? 0x8a4c2b : 0x96502c, 3.04 * j, 2.22, -0.24 + k * 0.17, 0.092, 2, 0.14);
+      for (const h of [1.38, 2.97]) p(g, 'box', wood, 3.1 * j, h, -0.28, 0.121, 0.165, 3.18);
+    }
     for (let i = 0; i < 6; i++)
       p(g, 'box', light, 0, 1.07 - i * 0.21, 2.43 + 0.314 * i, 1.6, 0.15, 0.38);
   }
@@ -376,6 +384,12 @@ export function world(canvas, cfg, quality) {
     if (i % 8 === 0)
       p(grass, 'stone', pick([0xffd03d, 0xfff4c6, 0xe17741]), x, y + s * 0.81, z, 0.127, 0.111, 0.115);
   }
+  // Keep the steps and their approaches clear without consuming additional
+  // random numbers from the existing level sequence.
+  for (const sprout of grass.children.slice()) {
+    if (lamps.some(([a, b]) => abs(a - sprout.position.x) < 1.22 && abs(b - sprout.position.z) < 1.17))
+      grass.remove(sprout);
+  }
   for (let i = 0; i < 142; i++) {
     const x = rand() * 43 - 22,
       z = rand() * 43 - 21;
@@ -403,12 +417,14 @@ export function world(canvas, cfg, quality) {
     block(x, z, s * 0.82);
   }
   // Bronze drum gate. Concentric inlaid rings and radial sun rays.
-  const gold = new T.MeshBasicMaterial({ color: 0xffe795 }),
+  const gold = new T.MeshBasicMaterial({ color: 0xffcb54 }),
     mint = new T.MeshBasicMaterial({ color: 0x83fff1 });
-  const portal = group(scene, 0, height(0, 15) + 2.68, 15),
+  gold.color.multiplyScalar(1.56);
+  mint.color.multiplyScalar(1.55);
+  const portal = group(scene, 0, height(0, 15) + 2.49, 15),
     rays = group(portal);
-  p(portal, 'band', 0x93652a, 0, 0, 0, 5.4, 5.4, 5.4);
-  for (const w of [4.98, 5.63]) p(portal, 'hoop', gold, 0, 0, 0.032, w, w, 2);
+  p(portal, 'band', drum(uniforms), 0, 0, 0, 5.4, 5.4, 5.4);
+  for (const w of [4.8, 6.01]) p(portal, 'hoop', gold, 0, 0, 0, w, w, 3);
   p(portal, 'hoop', mint, 0, 0, 0, 4.56, 4.56, 2);
   for (let i = 0; i < 48; i++) {
     const a = (i * TAU) / 48;
@@ -420,7 +436,7 @@ export function world(canvas, cfg, quality) {
       2.7 * sin(a),
       0,
       i % 4 ? 0.217 : 0.383,
-      i % 4 ? 0.62 : 1.27,
+      i % 4 ? 0.48 : 0.85,
       0.24,
       a - PI / 2,
     );
@@ -466,21 +482,56 @@ export function world(canvas, cfg, quality) {
           0.173,
         );
       }
+    } else if (o.id === 'sea') {
+      // Carved wave crests face the village path. Progress stays tied to
+      // the original, unchanged trigger on the shore.
+      for (let k = -1; k <= 1; k++) {
+        const crest = group(land, x + 0.32 * k, y + 0.419, z + 0.32 * k);
+        crest.rotation.y = -1.17;
+        const scale = k === 0 ? 1 : 0.72;
+        crest.scale.setScalar(scale);
+        for (let j = 0; j < 14; j++) {
+          const a = (j / 13) * PI * 1.33;
+          const r = 0.54 - (0.28 * j) / 13;
+          const h = 0.392 + r * sin(a);
+          p(crest, 'egg', j % 2 ? 0x128681 : 0x148f92, -0.06 - r * cos(a), h, 0, 0.34, 0.31, 0.39);
+          p(
+            crest,
+            'egg',
+            j > 11 ? 0xffca6b : 0x8df7df,
+            -0.06 - (r + 0.136) * cos(a),
+            h + sin(a) * 0.136,
+            0.01,
+            0.119,
+            0.133,
+            0.344,
+          );
+        }
+        p(crest, 'ball', 0x128581, -0.32, 0.239, 0, 0.864, 0.563, 0.428);
+        for (let j = 0; j < 3; j++)
+          p(crest, 'egg', 0x4fd6bd, 0.15 + j * 0.15, 0.18 + j * 0.113, 0.08, 0.154, 0.199, 0.162);
+      }
     } else {
       for (let j = -2; j < 3; j++)
         p(
           land,
           'cone',
-          i === 1 ? 0x229a9d : 0x49834c,
+          j % 2 ? 0x49834c : 0x2d6b59,
           x + j * 0.307,
           y + 0.83,
           z + 0.15 * sin(j),
           0.81,
           1.45 - 0.27 * abs(j),
           0.88,
-          i === 1 ? -0.58 : 0,
+          0,
         );
     }
+    // Brass rivets and a thin turquoise inlay around each memory pedestal.
+    for (let j = 0; j < 24; j++) {
+      const a = (TAU * j) / 24;
+      p(land, 'egg', 0xffcb69, x + 1.214 * cos(a), y + 0.205, z + 1.214 * sin(a), 0.082, 0.085, 0.082);
+    }
+    p(g, 'hoop', gold, 0, 0.426, 0, 2.192, 2.192, 0.74, 0, PI / 2);
     const m = group(g, 0, 2);
     p(m, 'leaf', mint, 0, 0, 0, 0.46, 0.96, 0.46);
     p(m, 'hoop', gold, 0, 0, 0, 0.88, 0.88, 0.88);
@@ -495,71 +546,113 @@ export function world(canvas, cfg, quality) {
   npc.root.position.set(nx, height(nx, nz), nz);
   block(nx, nz, 0.43);
   for (const kind of ['male', 'female']) heroes[kind] = actor(scene, kind, kit);
+  // Ground occlusion, candle pools and the portal are baked into two
+  // vertex channels. This gives mobile devices localized light without
+  // evaluating dozens of point lights on every fragment.
+  const ambient = [];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i),
+      z = pos.getZ(i);
+    let ao = 1,
+      light = 0;
+    for (const b of obstacles) {
+      const dx = x - b.x,
+        dz = z - b.z;
+      const d = dx * dx + dz * dz;
+      if (d < 64) ao = Math.min(ao, 1 - 0.71 * Math.exp(-d / (0.78 + 1.56 * b.r * b.r)));
+    }
+    for (const [a, b] of lamps) light += Math.exp(-((x - a) ** 2 + (z - b) ** 2) * 0.205);
+    ambient.push(ao, light, Math.exp(-0.46 * (x * x + (z - 15) ** 2)));
+  }
+  ground.setAttribute('ambientField', new T.Float32BufferAttribute(ambient, 3));
+  const detail = foliage(scene, time, kit, grove, grass);
   const wind = batch(grove, true, true, 16),
     breeze = batch(grass, true, false, 12);
   batch(land, false, true, 18);
   batch(far, false, false, 32);
-  const lod = Object.entries(kit.geometry).filter(([k]) =>
-    ['crown', 'stone', 'stick', 'pole'].includes(k),
-  );
+  // Lower the cost of animated figures and small ornaments as well as
+  // buildings. All levels reuse the exact same transforms and colliders.
   const lightweight = {
     crown: new T.IcosahedronGeometry(0.5, 0),
     stone: new T.IcosahedronGeometry(0.5, 0),
-    stick: new T.CylinderGeometry(0.5, 0.5, 1, 5),
+    stick: new T.CylinderGeometry(0.5, 0.5, 1, 6),
     pole: new T.CylinderGeometry(0.32, 0.5, 1, 5),
+    egg: new T.SphereGeometry(0.5, 6, 4),
+    ball: new T.SphereGeometry(0.5, 11, 8),
+    cloth: new T.CylinderGeometry(0.5, 0.387, 1, 12),
+    hoop: new T.TorusGeometry(0.5, 0.009, 4, 52),
+    band: new T.TorusGeometry(0.5, 0.055, 12, 96),
   };
-  for (const parent of [grove, land, far])
-    for (const item of parent.children) {
-      const key = lod.find(([k, geo]) => geo === item.geometry)?.[0];
-      if (key) item.userData.lod = key;
-    }
+  const lod = [];
+  const keys = new Map(Object.keys(lightweight).map((k) => [kit.geometry[k], k]));
+  scene.traverse((item) => {
+    const k = keys.get(item.geometry);
+    if (k) lod.push([item, k]);
+  });
   const dust = new T.BufferGeometry(),
     dots = [];
   for (let i = 0; i < 640; i++) dots.push(rand() * 38 - 19, rand() * 5, rand() * 38 - 19);
   dust.setAttribute('position', new T.Float32BufferAttribute(dots, 3));
-  const motes = new T.Points(
-    dust,
-    new T.PointsMaterial({ color: 0xffeda3, size: 0.059, transparent: true, opacity: 0.87 }),
-  );
+  const motes = shimmer(dust, uniforms);
   scene.add(motes);
   function resize(q = quality) {
     quality = q;
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     renderer.setPixelRatio(
-      min(devicePixelRatio, [0.76, 1.15, 1.65][q], Math.sqrt([570000, 1420000, 2700000][q] / (w * h))),
+      min(
+        q === 2 ? max(1.31, devicePixelRatio) : devicePixelRatio,
+        [0.76, 1.15, 1.65][q],
+        Math.sqrt([570000, 1420000, 2700000][q] / (w * h)),
+      ),
     );
     renderer.setSize(w, h, false);
+    post.resize(q);
+    water.resize(q);
+    renderer.shadowMap.needsUpdate = true;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.shadowMap.enabled = q !== 0;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
-    const res = q === 2 ? 2048 : 1024;
+    const res = q === 2 ? Math.min(2048, renderer.capabilities.maxTextureSize) : 1024;
     if (sun.shadow.mapSize.x !== res) {
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
       sun.shadow.mapSize.set(res, res);
     }
-    for (const parent of [grove, land, far])
-      for (const item of parent.children) {
-        const k = item.userData.lod;
-        if (k) item.geometry = q === 0 ? lightweight[k] : kit.geometry[k];
-      }
+    for (const [item, k] of lod) item.geometry = q === 0 ? lightweight[k] : kit.geometry[k];
+    economy.value = Number(q === 0);
+    detail(q);
     grass.visible = q !== 0;
     dust.setDrawRange(0, [90, 350, 640][q]);
   }
   resize();
   const halo = new T.Mesh(
-    new T.CircleGeometry(0.42, 24),
-    new T.MeshBasicMaterial({ transparent: true, opacity: 0.25, color: 0x312617, depthWrite: false }),
+    new T.CircleGeometry(0.58, 24),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexShader:
+        'varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:
+        'varying vec2 st;void main(){gl_FragColor=vec4(.012,.009,.004,.53*(1.-smoothstep(.07,.49,length(st-.5))));}',
+    }),
   );
   halo.rotation.x = -PI / 2;
   scene.add(halo);
+  // Reuse the stationary shadow map between small idle animations.
+  renderer.shadowMap.autoUpdate = false;
+  let shadowTime = -1,
+    shadowHero = null,
+    shadowX,
+    shadowZ,
+    shadowTalk;
   function draw(t, dt, state, player, intro, talk) {
     const { x, z, yaw, pitch, angle, speed, distance } = player;
     const y = height(x, z),
       hero = heroes[state.avatar || 'male'];
     Object.values(heroes).forEach((h) => (h.root.visible = h === hero));
+    halo.visible = true;
     hero.root.position.set(x, y, z);
     hero.root.rotation.y = angle;
     hero.animate(t, dt, speed, player.action > 0);
@@ -569,10 +662,6 @@ export function world(canvas, cfg, quality) {
       -Math.atan((height(x + 0.25, z) - height(x - 0.25, z)) * 2),
       0,
     );
-    portal.visible = intro !== null || Math.abs(camera.position.z - 15) > 0.74;
-    // Keep foreground scenery from covering the avatar when a camera crosses the portal.
-    if (intro === null && Math.abs(z - 15) > 2.3 && (camera.position.z - 15) * (z - 15) < 0)
-      portal.visible = false;
     npc.animate(t, dt, 0, talk);
     npc.root.rotation.y = Math.atan2(x - nx, z - nz);
     places.forEach((m, i) => {
@@ -602,8 +691,8 @@ export function world(canvas, cfg, quality) {
       const a = intro,
         wide = camera.aspect > 1;
       if (a === 0) {
-        camera.position.set(x + 0.45, y + 1.35, z + (wide ? 3.33 : 4.7));
-        target.set(x - (wide ? 0.61 * camera.aspect : 0), y + (wide ? 1.17 : 0.25), z);
+        camera.position.set(x + 0.45, y + 1.35, z + (wide ? 3.29 : 5.58));
+        target.set(x - (wide ? 0.61 * camera.aspect : 0), y + (wide ? 1.07 : 0.441), z);
       } else {
         camera.position.lerp(V(9, 10, 22), 1 - a);
         target.lerp(V(0, 2, -6), 1 - a);
@@ -616,13 +705,36 @@ export function world(canvas, cfg, quality) {
       hero.root.visible = false;
       halo.visible = false;
     }
+    portal.visible = intro !== null || Math.abs(camera.position.z - 15) > 0.74;
+    // Keep foreground scenery from covering the avatar when a camera crosses the portal.
+    if (intro === null && Math.abs(z - 15) > 2.3 && (camera.position.z - 15) * (z - 15) < 0)
+      portal.visible = false;
     camera.lookAt(target);
     sky.position.copy(camera.position);
     for (const animation of dynamic) animation(t);
     wind.value = breeze.value = time.value = t;
     motes.position.y = sin(t * 0.51) * 0.65;
     motes.position.x = cos(t * 0.41);
-    renderer.render(scene, camera);
+    if (
+      quality &&
+      (t - shadowTime > 0.14 ||
+        hero !== shadowHero ||
+        x !== shadowX ||
+        z !== shadowZ ||
+        talk !== shadowTalk ||
+        sun.shadow.needsUpdate)
+    ) {
+      renderer.shadowMap.needsUpdate = true;
+      shadowTime = t;
+      shadowHero = hero;
+      shadowX = x;
+      shadowZ = z;
+      shadowTalk = talk;
+      sun.shadow.needsUpdate = false;
+    }
+    renderer.info.reset();
+    water.render(camera);
+    post.draw(scene, camera, intro === 0 || talk);
   }
   function project([x, z]) {
     const pt = V(x, height(x, z) + 2.66, z).project(camera);
@@ -637,11 +749,13 @@ export function world(canvas, cfg, quality) {
       if (o.isInstancedMesh) o.dispose();
     });
     all.forEach((m) => m.dispose());
+    post.dispose();
+    water.dispose();
     sun.shadow.dispose();
     Object.values(lightweight).forEach((m) => m.dispose());
     kit.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }
-  return { draw, resize, dispose, project, clear, info: renderer.info };
+  return { draw, resize, setLight, dispose, project, clear, info: renderer.info };
 }

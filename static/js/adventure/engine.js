@@ -3,7 +3,7 @@ import { controller, minimap } from './controls.js';
 import { progress, analytics } from './progress.js';
 import { movie } from './video.js';
 import { sound } from './audio.js';
-import { layout, selection, cards, dialog, btn, icon } from './ui.js';
+import { layout, selection, settings, cards, dialog, btn, icon } from './ui.js';
 export async function mount({ root, base, cfg: c, event: ev, signal, exit, legacy, next }) {
   const query = (s) => root.querySelector(s);
   const [css, save] = await Promise.all([
@@ -24,11 +24,14 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     pin = query('.pin'),
     action = query('.action');
   let quality = Number(
-    localStorage.getItem('temporal.graphics') ?? (matchMedia('(pointer:coarse)').matches ? 0 : 1),
+    localStorage.getItem('temporal.graphics') ?? (matchMedia('(pointer:coarse)').matches ? 0 : 2),
   );
   if (![0, 1, 2].includes(quality)) quality = 1;
   const map = world(query('.canvas'), c, quality),
     radar = minimap(query('.radar canvas'), c);
+  let hour = Number(localStorage.getItem('temporal.lighting'));
+  if (![0, 1, 2].includes(hour)) hour = 0;
+  map.setLight(hour);
   let mode = 'select',
     busy = false,
     t = 0,
@@ -74,6 +77,25 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     panel.hidden = !mode || name === 'intro';
     panel.dataset.mode = name;
     panel.innerHTML = html;
+    if (name === 'select' || name === 'pause') {
+      query('.detail select').onchange = (e) => {
+        quality = +e.target.value;
+        map.resize(quality);
+        localStorage.setItem('temporal.graphics', quality);
+        if (name === 'pause') map.draw(t, 0, state, player, null, false);
+      };
+      const buttons = panel.querySelectorAll('[data-hour]');
+      buttons.forEach(
+        (button) =>
+          (button.onclick = () => {
+            hour = +button.dataset.hour;
+            map.setLight(hour);
+            localStorage.setItem('temporal.lighting', hour);
+            buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+            if (name === 'pause') map.draw(t, 0, state, player, null, false);
+          }),
+      );
+    }
     query('.intro').hidden = name !== 'intro';
     audio.mute(name === 'video' || name === 'pause' || document.hidden);
     if (!mode) updateHUD();
@@ -87,7 +109,7 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
       }
       return;
     }
-    screen('select', selection(c, save, avatar));
+    screen('select', selection(c, save, avatar, quality, hour));
   }
   function resume() {
     screen('');
@@ -261,18 +283,13 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
       dialog(
         'Tạm dừng',
         `<p>WASD hoặc cần điều khiển để đi. Giữ Shift để chạy. Kéo để xoay, nhấn E để tương tác hoặc đi theo chỉ dẫn.</p>
-   <label class="row">Đồ họa<select>${['Thấp', 'Cân bằng', 'Cao'].map((n, i) => `<option value="${i}" ${i === quality ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+   ${settings(quality, hour)}
    <label class="row">Âm thanh môi trường<input type="range" min="0" max="100" value="${audio.volume * 100}"></label>
    <div class="row">Nhạc nền${btn('music', document.querySelector('#music-toggle')?.getAttribute('aria-pressed') === 'true' ? 'Đang bật' : 'Đang tắt')}</div>`,
         back() + btn('legacy', 'Học qua video') + btn('exit', 'Về bản đồ'),
         save.guest ? 'HỒ SƠ KHÁCH · LƯU TRÊN MÁY' : 'TÀI KHOẢN · ĐỒNG BỘ MÁY CHỦ',
       ),
     );
-    query('select').onchange = (e) => {
-      quality = +e.target.value;
-      map.resize(quality);
-      localStorage.setItem('temporal.graphics', quality);
-    };
     query('input').oninput = (e) => {
       audio.level(+e.target.value / 100);
       audio.mute(true);

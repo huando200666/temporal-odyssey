@@ -1,3 +1,4 @@
+import { finishMaterial } from './craft.js';
 import * as T from './vendor/three.js';
 export const V = (...args) => new T.Vector3(...args);
 export function group(parent, x = 0, y = 0, z = 0) {
@@ -6,20 +7,20 @@ export function group(parent, x = 0, y = 0, z = 0) {
   o.position.set(x, y, z);
   return o;
 }
-export function primitives() {
+export function primitives(uniforms) {
   const geometry = {
     box: new T.BoxGeometry(),
     stone: new T.DodecahedronGeometry(0.5, 0),
     crown: new T.IcosahedronGeometry(0.5, 1),
     egg: new T.SphereGeometry(0.5, 8, 6),
-    ball: new T.SphereGeometry(0.5, 14, 10),
+    ball: new T.SphereGeometry(0.5, 22, 16),
     stick: new T.CylinderGeometry(0.5, 0.5, 1, 10),
     pole: new T.CylinderGeometry(0.32, 0.5, 1, 8),
     leaf: new T.OctahedronGeometry(0.5),
     cone: new T.ConeGeometry(0.5, 1, 8),
-    cloth: new T.CylinderGeometry(0.5, 0.36, 1, 12),
-    hoop: new T.TorusGeometry(0.5, 0.018, 6, 80),
-    band: new T.TorusGeometry(0.5, 0.055, 8, 80),
+    cloth: new T.CylinderGeometry(0.5, 0.387, 1, 28),
+    hoop: new T.TorusGeometry(0.5, 0.009, 8, 128),
+    band: new T.TorusGeometry(0.5, 0.055, 32, 192),
   };
   const mats = new Map();
   function part(parent, type, color, x, y, z, w, h, d, rz = 0, rx = 0, ry = 0) {
@@ -32,7 +33,8 @@ export function primitives() {
     m.position.set(x, y, z);
     m.scale.set(w, h, d);
     m.rotation.set(rx, ry, rz, 'YXZ');
-    m.castShadow = m.receiveShadow = true;
+    m.castShadow = !color.isMeshBasicMaterial;
+    m.receiveShadow = true;
     parent.add(m);
     return m;
   }
@@ -61,17 +63,7 @@ export function primitives() {
     g.clear();
     const mat = new T.MeshLambertMaterial();
     const clock = { value: 0 };
-    if (wind)
-      mat.onBeforeCompile = (s) => {
-        s.uniforms.uClock = clock;
-        s.vertexShader =
-          'uniform float uClock;\n' +
-          s.vertexShader.replace(
-            '#include <begin_vertex>',
-            `#include <begin_vertex>
-    transformed.x+=.075*sin(uClock*1.75+instanceMatrix[3].z*.65+instanceMatrix[3].x*.4)*(.67+position.y);`,
-          );
-      };
+    finishMaterial(mat, uniforms, !cell, wind, wind ? clock : uniforms.time);
     for (const parts of groups.values()) {
       const geo = parts.geo;
       const m = new T.InstancedMesh(geo, mat, parts.length);
@@ -103,7 +95,7 @@ export function actor(parent, kind, kit) {
     elder = kind === 'keeper';
   const root = group(parent),
     rig = group(root, 0, 0.86),
-    head = group(rig, 0, 0.79);
+    head = group(rig, 0, 0.821);
   const hair = elder ? 0xe2d8bb : 0x211b23,
     skin = 0xc78052,
     ink = 0x211923,
@@ -113,26 +105,44 @@ export function actor(parent, kind, kit) {
     accent = female ? 0x115355 : 0xaf3323,
     hem = 0x1c2a36;
   const body = group(rig);
-  p(body, 'cloth', jade, 0, 0.33, 0, 0.57, 0.64, 0.37);
-  p(body, 'ball', skin, 0, 0.615, 0, 0.22, 0.28, 0.21);
+  p(body, 'cloth', jade, 0, 0.33, 0, 0.56, 0.64, 0.343);
+  p(body, 'ball', skin, 0, 0.644, 0, 0.22, 0.28, 0.21);
   for (const i of [-1, 1]) {
-    p(body, 'box', gold, 0.105 * i, 0.505, 0.159, 0.045, 0.35, 0.03, -i * 0.75);
-    p(body, 'box', accent, 0.126 * i, 0.532, 0.16, 0.086, 0.355, 0.025, -i * 0.75);
+    p(body, 'box', gold, 0.105 * i, 0.505, 0.19, 0.033, 0.35, 0.022, -i * 0.75);
+    p(body, 'box', accent, 0.126 * i, 0.532, 0.173, 0.086, 0.355, 0.025, -i * 0.75);
     p(body, 'ball', jade, i * 0.247, 0.52, 0, 0.21, 0.23, 0.35);
     p(body, 'ball', gold, i * 0.255, 0.556, 0, 0.244, 0.105, 0.384, -i * 0.32);
   }
+  // Crossed woven border, small studs and a sun pendant.
+  for (const i of [-1, 1]) {
+    for (let j = 0; j < 6; j++) {
+      const f = j / 5;
+      p(body, 'ball', gold, i * (0.043 + f * 0.137), 0.41 + 0.15 * f, 0.203, 0.021, 0.021, 0.012);
+      p(body, 'ball', gold, i * (0.032 + f * 0.16), 0.112, 0.165 - 0.08 * f * f, 0.024, 0.024, 0.022);
+    }
+    p(body, 'ball', accent, 0.286 * i, 0.513, 0.013, 0.205, 0.072, 0.38, -i * 0.27);
+    p(body, 'ball', gold, 0.295 * i, 0.482, 0.016, 0.193, 0.047, 0.368, -i * 0.27);
+    p(body, 'box', gold, -0.116 + 0.049 * i, -0.24, 0.223, 0.013, 0.445, 0.013, -0.09, -0.14);
+    p(body, 'box', accent, i * 0.174, -0.15, 0.161, 0.042, 0.214, 0.03, -i * 0.16, -0.14);
+    p(body, 'box', gold, i * 0.15, -0.167, 0.176, 0.056, 0.056, 0.023, Math.PI / 4);
+  }
+  p(body, 'hoop', gold, 0, 0.279, 0.189, 0.168, 0.168, 0.122);
+  p(body, 'ball', boot, 0, 0.279, 0.185, 0.153, 0.153, 0.027);
+  for (let j = 0; j < 6; j++)
+    p(body, 'leaf', gold, 0, 0.279, 0.204, 0.033, 0.138, 0.016, (j * Math.PI) / 6);
+  p(body, 'ball', 0x29c4a1, 0, 0.279, 0.213, 0.059, 0.059, 0.021);
   // Woven sash, bronze disk, embroidered back panel and split tails.
   for (const [y, w, c] of [
     [0.075, 0.449, gold],
     [0.05, 0.452, accent],
     [-0.036, 0.475, gold],
   ]) {
-    p(body, 'stick', c, 0, y, 0, w, c === accent ? 0.14 : 0.034, 0.32);
+    p(body, 'stick', c, 0, y, 0, w + 0.045, c === accent ? 0.14 : 0.034, 0.343);
   }
   p(body, 'stick', gold, 0, 0.025, 0.175, 0.134, 0.041, 0.134, 0, Math.PI / 2);
   p(body, 'stick', 0x127e79, 0, 0.025, 0.2, 0.075, 0.02, 0.075, 0, Math.PI / 2);
-  p(body, 'cloth', jade, 0, -0.135, 0, 0.453, 0.29, 0.305, Math.PI);
-  p(body, 'cloth', gold, 0, -0.28, 0, 0.624, 0.032, 0.41);
+  p(body, 'cloth', jade, 0, -0.135, 0, 0.46, 0.29, 0.321, Math.PI);
+  p(body, 'cloth', gold, 0, -0.28, 0, 0.595, 0.032, 0.411);
   p(body, 'box', accent, -0.117, -0.24, 0.21, 0.105, 0.457, 0.022, -0.09, -0.14);
   p(body, 'box', gold, -0.13, -0.435, 0.238, 0.11, 0.025, 0.03, -0.09);
   p(body, 'box', accent, 0, 0.275, -0.189, 0.32, 0.431, 0.04, 0, -0.13);
@@ -182,10 +192,36 @@ export function actor(parent, kind, kit) {
     }
     if (female) p(head, 'ball', hair, 0, -0.19, -0.181, 0.32, 0.73, 0.169, 0, 0.18);
   }
+  if (!elder) {
+    for (const i of [-1, 1]) {
+      for (let j = 1; j <= 4; j++) {
+        const a = j * 0.235;
+        p(
+          head,
+          'box',
+          gold,
+          i * 0.228 * Math.sin(a),
+          0.128,
+          0.006 + 0.22 * Math.cos(a),
+          0.029,
+          0.029,
+          0.014,
+          Math.PI * 0.25,
+          0,
+          i * a,
+        );
+      }
+      p(head, 'ball', hair, 0.125 * i, 0.089, 0.149, 0.067, 0.13, 0.044, -i * 0.52);
+      p(head, 'ball', 0x29b098, 0.201 * i, -0.132, 0.05, 0.039, 0.054, 0.04);
+    }
+    p(head, 'stick', accent, 0, 0.269, -0.093, 0.248, 0.034, 0.231);
+    p(head, 'stick', gold, 0, 0.287, -0.093, 0.245, 0.014, 0.229);
+    p(head, 'ball', gold, 0, 0.376, -0.091, 0.062, 0.067, 0.062);
+  }
   const tails = group(rig, 0, 0.57, -0.195);
   for (const i of [-1, 1]) {
-    p(tails, 'box', accent, i * 0.056, -0.34, 0, 0.096, 0.679, 0.023, i * 0.125);
-    p(tails, 'box', gold, i * 0.092, -0.63, 0, 0.096, 0.033, 0.027, i * 0.125);
+    p(tails, 'box', accent, i * 0.123, -0.34, 0, 0.072, 0.679, 0.023, i * 0.225);
+    p(tails, 'box', gold, i * 0.19, -0.63, 0, 0.074, 0.033, 0.027, i * 0.225);
   }
   const limbs = [];
   for (const i of [-1, 1]) {
@@ -198,6 +234,10 @@ export function actor(parent, kind, kit) {
     p(arm, 'stick', boot, 0, -0.402, 0.031, 0.151, 0.145, 0.142, 0, -0.15);
     p(arm, 'stick', gold, 0, -0.452, 0.044, 0.156, 0.04, 0.146, 0, -0.15);
     p(arm, 'ball', skin, 0, -0.515, 0.059, 0.129, 0.169, 0.139);
+    p(arm, 'stick', gold, 0, -0.341, 0.021, 0.158, 0.021, 0.149, 0, -0.15);
+    p(arm, 'stick', gold, 0, -0.377, 0.029, 0.158, 0.012, 0.149, 0, -0.15);
+    p(arm, 'ball', skin, -i * 0.04, -0.489, 0.107, 0.072, 0.095, 0.07);
+    p(arm, 'stick', accent, 0, -0.19, 0, 0.219, 0.022, 0.219);
     if (elder && i === 1) {
       beam(arm, 'stick', boot, [0.06, -1.35, 0.14], [0.06, 0.414, 0.14], 0.05);
       p(arm, 'hoop', gold, 0.06, 0.481, 0.14, 0.211, 0.211, 0.211);
