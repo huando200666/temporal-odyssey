@@ -7,6 +7,8 @@
   let current='founding',group='origins',selected='laclong',filter='all',refreshTimer;
   const title='Dòng thời gian lịch sử';
   const screens={};
+  let map;
+  function leaveMap(){map?.destroy();map=null;}
   for(const id of ['timeline','chapter']) {
     const root=document.createElement('section');root.id='s-'+id;root.className='screen history-screen';root.dataset.keepArt='true';
     document.body.append(root);screens[id]=root;
@@ -50,6 +52,7 @@
     if(!opts.skipRoute && temporalRoutePath()!==path) history.pushState({screen:which,cat:current},'',window.TEMPORAL_STATIC_HOST?'#'+path:path);
   }
   function timeline(opts={}){
+    leaveMap();
     const root=screens.timeline;
     root.innerHTML=header('home','CHỌN HÀNH TRÌNH')+`<main class="timeline-main"><div class="history-heading"><span class="history-kicker">MỖI DẤU MỐC, MỘT CÂU CHUYỆN</span><h1>${title}</h1><div class="history-flourish" aria-hidden="true">〰 ❀ 〰</div><p>Chọn một thời kỳ. Cùng khám phá, đặt câu hỏi và viết tiếp sổ tay lịch sử.</p></div><div class="history-carousel"><button class="history-arrow previous" data-action="previous" aria-label="4 chương trước">‹</button><div class="timeline-track" role="region" aria-label="12 chương lịch sử. Dùng phím mũi tên để di chuyển." tabindex="0">`+data.chapters.map(c=>{
       const p=progress(c.id),available=p.total>0;
@@ -82,27 +85,19 @@
     const changed=id!==current;current=id;
     const c=data.chapters.find(c=>c.id===id)||{id:'culture',title:'Kho tàng văn hóa',subtitle:'Cổ tích, truyền thuyết và di sản',dateLabel:'Không xếp theo niên đại xác định',groups:[['folklore','Câu chuyện dân gian']],description:'Một không gian riêng cho những câu chuyện được lưu truyền qua nhiều thế hệ.',note:'Không suy diễn năm tháng cho nhân vật hoặc truyện kể dân gian.'};
     if(changed||!c.groups.some(([g])=>g===group)){group=c.groups[0][0];filter='all';}
-    const p=progress(id);
-    screens.chapter.innerHTML=header('timeline','KHÁM PHÁ LỊCH SỬ')+`<main class="chapter-main"><nav class="history-breadcrumb" aria-label="Đường dẫn"><button data-action="timeline">Dòng thời gian</button><span>›</span><span>${esc(c.title)}</span></nav><div class="chapter-heading"><div><span class="history-kicker">${id==='culture'?'BÊN NGOÀI DÒNG NIÊN ĐẠI':'CHƯƠNG '+String(c.number).padStart(2,'0')}</span><h1>${esc(c.title)}</h1><p>${esc(c.dateLabel)}</p></div><div class="chapter-summary"><strong>${p.done}<span> / ${p.total}</span></strong><small>hoạt động hoàn thành</small></div></div><div class="chapter-nav"><div class="chapter-tabs" role="tablist" aria-label="Nhóm sự kiện">${c.groups.map(([g,t])=>`<button role="tab" id="tab-${g}" aria-controls="chapter-grid" aria-selected="${g===group}" data-action="group" data-id="${g}">${t}</button>`).join('')}</div><label class="chapter-filter">Hoạt động <select aria-label="Lọc loại hoạt động"><option value="all">Tất cả</option><option value="myth" ${filter==='myth'?'selected':''}>Kể chuyện</option><option value="battle" ${filter==='battle'?'selected':''}>Quiz tốc độ</option><option value="dynasty" ${filter==='dynasty'?'selected':''}>Dòng thời gian</option></select></label></div><div id="chapter-grid" class="chapter-grid" role="tabpanel" aria-labelledby="tab-${group}"></div><div class="event-detail-region" aria-live="polite"></div><p class="history-note">${esc(c.note||c.description)}</p></main>`+footer();
-    screens.chapter.querySelector('select').addEventListener('change',e=>{filter=e.target.value;grid();});
-    grid();show('chapter',id==='culture'?'/culture':'/chapter/'+id,opts);
-  }
-  function grid(){
+    leaveMap();
+    show('chapter',id==='culture'?'/culture':'/chapter/'+id,opts);
     const list=data.events.filter(e=>e.periodId===current&&e.groupId===group&&(filter==='all'||EVS[e.id]?.cat===filter));
     if(!list.some(e=>e.id===selected))selected=(list.find(e=>e.id==='laclong')||list[0])?.id;
-    $('#chapter-grid').innerHTML=list.length?list.map(ev=>{
-      const [s,t]=status(ev);
-      return `<button class="history-event ${selected===ev.id?'selected':''}" data-action="event" data-id="${ev.id}" aria-pressed="${selected===ev.id}"><div class="history-event-picture">${image(ev)}<span class="event-state ${s}">${t}</span></div><div class="history-event-copy"><h2>${esc(ev.title)}</h2><span class="event-type">${esc(ev.contentType)}</span><span class="event-date">${esc(ev.dateLabel)}</span></div></button>`;
-    }).join(''):`<div class="history-empty"><span aria-hidden="true">▤</span><h2>Những trang sử đang được chuẩn bị</h2><p>Nhóm này chưa có hoạt động phù hợp. Em có thể đổi bộ lọc hoặc khám phá Chương 01.</p><button class="history-primary" data-action="period" data-id="founding">Về Thời dựng nước</button></div>`;
-    detail();
-  }
-  function detail(){
-    const region=$('.event-detail-region');if(!region)return;
-    const ev=data.events.find(e=>e.id===selected);if(!ev){region.innerHTML='';return;}
-    const [s]=status(ev),playable=['available','current','done'].includes(s);
-    region.innerHTML=`<article class="history-detail"><div class="detail-picture">${image(ev)}</div><div class="detail-copy"><span class="history-kicker">${ev.contentType} · ${esc(ev.dateLabel)}</span><h2>${esc(ev.title)}</h2><p>${esc(ev.description)}</p><ul>${ev.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul><small>${esc(ev.durationLabel)}</small>${ev.overlapNote?`<p class="overlap-note">${esc(ev.overlapNote)}</p>`:''}<details><summary>Nguồn và cách đọc</summary>${ev.sourceRefs.map(k=>{const r=data.sources[k];return `<p><strong>${esc(r.title)}</strong><br>${esc(r.note)}${r.url?` <a href="${r.url}" target="_blank" rel="noopener">Mở nguồn ↗</a>`:''}</p>`;}).join('')}</details></div><div class="detail-actions"><span class="detail-book" aria-hidden="true">▤</span><button class="history-primary" data-action="start" ${playable?'':'disabled'}>${!playable?(s==='locked'?'Chưa mở khóa':'Đang phát triển'):s==='done'?'Chơi lại':s==='current'?'Tiếp tục hành trình':'Bắt đầu hành trình'} ›</button>${ev.id==='laclong'?'<button class="history-secondary" data-action="video">Video & cách chơi cũ</button>':''}<span>${ev.questConfig?'Video · Nhập vai · Sử liệu':ev.status==='available'?'Kể chuyện tương tác':'Nội dung đang chuẩn bị'}</span></div></article>`;
+    map=window.LivingMap.mount({
+      root:screens.chapter,chapter:c,header:header('timeline',''),list,group,filter,selected,
+      data,image,esc,status,progress:()=>progress(id),getXP:()=>Number(xp)||0,
+      onFilter(value){filter=value;period(current,{skipRoute:true});screens.chapter.querySelector('select').focus();},
+      onSelect(value){selected=value;}
+    });
   }
   function legacyMap(cat,opts){
+    if(selected&&EVS[selected]?.cat===cat)return period(current,opts);
     const p=cat==='myth'?(current==='culture'?'culture':'founding'):cat==='battle'?'resistance':'early-kings';
     period(p,opts);
   }
@@ -110,11 +105,12 @@
     if(screen==='catselect'||screen==='timeline'){timeline(opts);return true;}
     if(screen==='chapter'){period(cat,opts);return true;}
     if(screen==='map'){legacyMap(cat,opts);return true;}
-    document.body.classList.remove('history-open');return false;
+    leaveMap();document.body.classList.remove('history-open');return false;
   }
   function onClick(e){
     const el=e.target.closest('[data-action]');if(!el||el.disabled)return;e.preventDefault();
     const action=el.dataset.action,id=el.dataset.id;
+    if(map?.busy && e.currentTarget===screens.chapter)return;
     if(action==='home')go('landing','');
     if(action==='timeline')timeline();
     if(action==='period')period(id);
@@ -126,21 +122,21 @@
     if(action==='group'){
       group=id;period(current,{skipRoute:true});$('#tab-'+group)?.focus();
     }
-    if(action==='event'){
-      selected=id;grid();
-      const target=$('.event-detail-region');
-      if(target.getBoundingClientRect().top>innerHeight*.74)target.scrollIntoView({block:'start',behavior:motion()});
-    }
+    if(action==='event')map?.select(id);
     if(action==='video')return freeLeft<=0?go('pay',''):openEv('laclong');
     if(action==='start'){
       const ev=data.events.find(e=>e.id===selected);if(!ev||['locked','developing'].includes(status(ev)[0]))return;
       if(freeLeft<=0&&freeLeft!==99)return go('pay','');
-      if(ev.id==='laclong'&&window.AdventureEntry?.supports(ev.id))AdventureEntry.enter(ev.id);
-      else openEv(ev.id);
+      map?.enter(()=>{
+        if(selected!==ev.id||['locked','developing'].includes(status(ev)[0]))return;
+        if(freeLeft<=0&&freeLeft!==99)return go('pay','');
+        if(ev.id==='laclong'&&window.AdventureEntry?.supports(ev.id))AdventureEntry.enter(ev.id);
+        else openEv(ev.id);
+      });
     }
   }
   Object.values(screens).forEach(root=>root.addEventListener('click',onClick));
-  window.addEventListener('journey-progress-updated',()=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(screens.chapter.classList.contains('active'))grid();},100);});
+  window.addEventListener('journey-progress-updated',()=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(screens.chapter.classList.contains('active'))map?.refresh();},100);});
   window.addEventListener('resize',()=>{if(screens.timeline.classList.contains('active'))counter();});
   window.HistoryTimeline={route,timeline,period,status,progress,data,get current(){return current;}};
 })();
