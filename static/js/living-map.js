@@ -411,7 +411,7 @@
       const p = points[i];
       if (!p) return;
       const target = distances[i],
-        offset = (p.x > viewport.clientWidth * 0.63 ? -1 : 1) * diameter * 0.89;
+        offset = (p.x > viewport.clientWidth * 0.63 ? -1 : 1) * diameter * 1.025;
       focusPoint(p, instant);
       if (!instant || gesture?.name !== 'celebrate') gesture = null;
       if (instant || still || Math.abs(target - distance) < 1) {
@@ -448,7 +448,7 @@
       if (!force && time - lastActor < (walk || gesture || portal ? 0.029 : 0.059)) return;
       const interval = Math.min(0.085, time - lastActor);
       lastActor = time;
-      let heading = -Math.sign(side) * 0.19,
+      let heading = -Math.sign(side) * 0.26,
         travel = 0;
       if (walk) {
         const f = clamp((time - walk.start) / walk.duration, 0, 1);
@@ -473,7 +473,7 @@
       const phase = gesture ? clamp((time - gesture.start) / gesture.duration, 0, 1) : 0;
       if (phase === 1) gesture = null;
       const px = pos.x + side * (1 - travel),
-        py = pos.y + diameter * (0.32 - travel * 0.17);
+        py = pos.y + diameter * ((phone.matches ? 0.588 : 0.395) - travel * 0.21);
       actor.style.transform = `translate3d(${px}px,${py}px,0) translate(-50%,-97%) scale(${1 - travel * 0.68})`;
       actor.style.opacity = String(1 - ease(clamp(travel * 2 - 1, 0, 1)));
       model?.({
@@ -485,7 +485,7 @@
         phase,
         portal: travel,
         still,
-        pixels: Math.round(diameter * 1.63 * Math.min(devicePixelRatio, 1.65)),
+        pixels: Math.round(diameter * 1.63 * clamp(devicePixelRatio, 1.4, 1.9)),
       });
     }
     function loop(now) {
@@ -518,13 +518,13 @@
         gender = choice;
         root.classList.toggle('lm-female', gender === 'female');
         if (!list.length) return;
-        actor.innerHTML = `<img alt="" src="${new URL('../assets/images/journey/' + gender + '.webp', base)}">`;
+        actor.innerHTML = `<img alt="" src="${new URL('../assets/images/journey/' + gender + '.webp?v=3.1', base)}">`;
       }
       if (!list.length || lite || modelJob || !active) return;
       const job = (modelJob = new AbortController()),
         canvas = document.createElement('canvas');
       try {
-        const { createTraveler } = await import(new URL('living-traveler.js', base));
+        const { createTraveler } = await import(new URL('living-traveler.js?v=3.1', base));
         if (job.signal.aborted) return;
         const draw = await createTraveler(canvas, choice, job.signal);
         if (!draw || job.signal.aborted) return;
