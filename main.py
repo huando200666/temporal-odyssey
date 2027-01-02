@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from database import init_db, get_db, SessionLocal, User, JournalEntry, PlayedCount, QuizAttempt
+from adventure import Adventure, router as adventure_router
 from auth import hash_password, verify_password, create_token, get_current_user, get_optional_user
 from schemas import (
     UserRegister, UserLogin, TokenResponse, ProfileResponse, ProfileUpdate,
@@ -163,6 +164,8 @@ _ALLOWED_HOSTS.extend([
     "www.temporal-odyssey.com.vn",
 ])
 _ALLOWED_HOSTS = _unique(_ALLOWED_HOSTS)
+
+app.include_router(adventure_router)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 if _ALLOWED_HOSTS:
@@ -539,6 +542,7 @@ async def admin_delete_user(
         raise HTTPException(404, "Không tìm thấy tài khoản")
     if target.id == user.id:
         raise HTTPException(400, "Không thể xóa chính mình")
+    db.query(Adventure).filter_by(uid=target.id).delete()
     db.delete(target)
     db.commit()
     return {"ok": True}
