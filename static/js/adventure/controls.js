@@ -171,7 +171,7 @@ export function minimap(canvas, c) {
       [-12, 14],
     ])
       ctx.fillRect(x - 2, z - 2, 4, 4);
-    for (const o of [c.npc, ...(state.viewed ? c.items : [])]) {
+    for (const o of [c.npc, ...Object.values(c.places), ...c.items]) {
       const [x, z] = o.at;
       dot(x, z, 1.94, '#15352f');
       dot(x, z, 1.46, o === c.npc ? '#fff9dc' : state.found.includes(o.id) ? '#477361' : '#75f8dd');

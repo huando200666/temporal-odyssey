@@ -91,8 +91,8 @@ export function primitives(uniforms) {
 }
 export function actor(parent, kind, kit) {
   const { part: p, beam, batch } = kit,
-    female = kind === 'female',
-    elder = kind === 'keeper';
+    female = kind === 'female' || kind === 'storyteller',
+    elder = kind === 'keeper' || kind === 'fisher';
   const root = group(parent),
     rig = group(root, 0, 0.86),
     head = group(rig, 0, 0.821);
@@ -100,7 +100,18 @@ export function actor(parent, kind, kit) {
     skin = 0xc78052,
     ink = 0x211923,
     boot = 0x462827;
-  const jade = female ? 0x9d2933 : elder ? 0x745532 : 0x125252,
+  const jade =
+      kind === 'fisher'
+        ? 0x1a6370
+        : kind === 'storyteller'
+          ? 0x9d4c18
+          : kind === 'scribe'
+            ? 0x30385a
+            : female
+              ? 0x9d2933
+              : elder
+                ? 0x745532
+                : 0x125252,
     gold = 0xffcb69,
     accent = female ? 0x115355 : 0xaf3323,
     hem = 0x1c2a36;
@@ -218,6 +229,14 @@ export function actor(parent, kind, kit) {
     p(head, 'stick', gold, 0, 0.287, -0.093, 0.245, 0.014, 0.229);
     p(head, 'ball', gold, 0, 0.376, -0.091, 0.062, 0.067, 0.062);
   }
+  if (kind === 'scribe') {
+    p(head, 'stick', ink, 0, 0.256, 0, 0.5, 0.205, 0.46);
+    p(head, 'stick', gold, 0, 0.208, 0, 0.51, 0.031, 0.475);
+    p(head, 'box', ink, 0, 0.349, 0, 0.616, 0.057, 0.51);
+    p(body, 'box', 0x693c25, -0.13, 0.176, 0.2, 0.26, 0.36, 0.061, 0.16);
+    p(body, 'box', 0xffebac, -0.13, 0.176, 0.237, 0.201, 0.308, 0.025, 0.16);
+  }
+  if (kind === 'storyteller') p(head, 'cone', 0xcb9146, 0, 0.323, -0.05, 0.869, 0.323, 0.869);
   const tails = group(rig, 0, 0.57, -0.195);
   for (const i of [-1, 1]) {
     p(tails, 'box', accent, i * 0.123, -0.34, 0, 0.072, 0.679, 0.023, i * 0.225);

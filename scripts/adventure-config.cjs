@@ -14,5 +14,6 @@ fs.writeFileSync(
   src +
     '\n\n// GENERATED ADVENTURE LEVELS\nvar ADVENTURE_LEVELS_ = ' +
     JSON.stringify(levels, null, 2) +
-    ';\n',
+    ';\n' +
+    fs.readFileSync(path.join(root, 'static/js/adventure/study.js'), 'utf8').replace(/^export /gm, ''),
 );

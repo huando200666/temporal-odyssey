@@ -1,3 +1,4 @@
+import { source } from './notebook.js';
 // Each legal first viewing is a contiguous union [0, frontier]. TimeRanges never
 // contains media skipped via currentTime. Check both played time and elapsed time.
 export function movie(panel, c, ev, save, close, notice, signal) {
@@ -5,7 +6,10 @@ export function movie(panel, c, ev, save, close, notice, signal) {
     wasDone = s.viewed;
   panel.innerHTML = `<article class="film"><header><div><small>TRUYỀN THUYẾT · PHIM TÁI HIỆN</small><h2>${ev.title}</h2></div><button class="round" data-back aria-label="Đóng phim">×</button></header>
  <video playsinline controls preload="metadata" controlslist="nodownload" disablepictureinpicture></video>
- <div class="track"><i></i></div><footer><span role="status"></span><button data-retry hidden>Thử lại</button></footer></article>`;
+ <div class="film-source">${source(c, 'KT09')}</div><div class="track"><i></i></div><footer><span role="status"></span><button data-retry hidden>Thử lại</button></footer></article>`;
+  panel.querySelector('details').ontoggle = (e) => {
+    if (e.target.open) video.pause();
+  };
   const video = panel.querySelector('video'),
     status = panel.querySelector('span'),
     bar = panel.querySelector('i'),

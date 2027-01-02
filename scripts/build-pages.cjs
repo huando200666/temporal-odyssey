@@ -31,9 +31,15 @@ let html=fs.readFileSync(path.join(out,'static/index.html'),'utf8').replace('<he
 // Optional bridge taken from the deployed gh-pages branch. Avoid mixing transports.
 if (process.argv.includes('--gas')) {
   fs.copyFileSync(path.join(root,'gas/static-pages.js'),path.join(out,'static-pages.js'));
+  if(process.env.TEMPORAL_GAS_WEBAPP){
+    const url = new URL(process.env.TEMPORAL_GAS_WEBAPP);
+    if(url.origin!=='https://script.google.com'|| !/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url.pathname))throw Error('Invalid Apps Script Web App URL');
+    const adapter=path.join(out,'static-pages.js');
+    fs.writeFileSync(adapter,fs.readFileSync(adapter,'utf8').replace("var DEFAULT_GAS_API_URL = '';", "var DEFAULT_GAS_API_URL = '"+url.href+"';"));
+  }
   fs.mkdirSync(path.join(out,'data'),{recursive:true});
   fs.copyFileSync(path.join(root,'data/quiz_bank.json'),path.join(out,'data/quiz_bank.json'));
-  html=html.replace('<script defer src="./static/js/adventure-entry.js','<script defer src="./static-pages.js"></script>\n<script defer src="./static/js/adventure-entry.js');
+  html=html.replace('<script defer src="./static/js/adventure-entry.js','<script defer src="./static-pages.js?v=ch01-2"></script>\n<script defer src="./static/js/adventure-entry.js');
 }
 fs.writeFileSync(path.join(out,'index.html'),html);
 // The canonical entry point is the root index; avoid a second broken relative entry.

@@ -41,6 +41,21 @@ ctx.Date = class extends Date {
 run('load');
 run('start', { avatar: 'female' });
 run('accept', { pos: [0, 3] });
+function tasks(...names) {
+  const target = [config.npc, ...config.items, ...Object.values(config.places)];
+  for (const step of config.plan)
+    if (names.includes(step.id)) {
+      for (const key of step.keys)
+        run('study', {
+          key,
+          choice: config.questions[key].correct,
+          pos: target.find((x) => x.id === step.at).at,
+        });
+    }
+}
+assert.throws(() => run('play'));
+assert.throws(() => run('study', { key: 's1', choice: 0 }));
+tasks('pre', 'family');
 run('play');
 assert.throws(() => run('pulse', { watched: 189, ended: true }));
 assert.throws(() => run('collect', { pos: [0, -12], item: 'eggs' }));
@@ -50,10 +65,15 @@ for (let i = 4; i < 189; i += 4) {
 }
 now += 1300;
 run('pulse', { watched: 189.219, ended: true });
-for (const t of config.items) run('collect', { pos: t.at, item: t.id });
-assert.equal(run('answer', { pos: [0, 3], choice: 1 }).awarded, 0);
+tasks('eggs', 'forest', 'sea');
+assert.throws(() => run('answer', { pos: [0, -19], choice: 0 }));
+tasks('comment', 'order', 'evidence', 'bridge', 'post');
+assert.equal(run('answer', { pos: [0, -19], choice: 1 }).awarded, 0);
 assert.equal(run('answer', { choice: 0 }).awarded, 25);
 assert.equal(run('answer', { choice: 0 }).awarded, 0);
+assert.throws(() => run('study', { key: 'r10', choice: 0 }));
+now += 86400001;
+run('study', { key: 'r10', choice: 0 });
 assert.equal(journal.length, 1);
 assert.equal(user[3], 145);
 assert.equal(user[4], 5);

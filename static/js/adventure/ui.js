@@ -27,8 +27,8 @@ export function emblem() {
 export function layout(c) {
   return `<canvas class="canvas"></canvas><div class="shade"></div>
  <section class="hud" hidden>
-  <aside><small>${c.title}</small><strong></strong><div class="line"><i></i></div><span></span></aside>
-  <nav>${round('journal', 'Nhật ký (J)', 'book')}${round('bag', 'Túi vật phẩm (B)')}${round('pause', 'Tạm dừng (Esc)')}</nav>
+  <aside><small>Ch. 01 · Rồng Tiên　<b class="level-xp"></b></small><strong></strong><div class="line"><i></i></div><span></span></aside>
+  <nav>${round('page:4', 'Tra sử liệu', 'compass')}${round('journal', 'Nhật ký (J)', 'book')}${round('bag', 'Túi vật phẩm (B)')}${round('pause', 'Tạm dừng (Esc)')}</nav>
   <div class="radar"><canvas width="260" height="260"></canvas><b>B</b></div>
   <div class="pin"></div>
   <div class="keys"><kbd>W A S D</kbd> Di chuyển 　<kbd>Shift</kbd> Chạy 　Kéo chuột để xoay</div>
@@ -48,9 +48,9 @@ export function settings(level, hour) {
 }
 export function selection(c, save, avatar, level, hour) {
   return `<div class="select"><div class="mast"><div class="brand">${emblem()} TEMPORAL ODYSSEY</div>${settings(level, hour)}</div>
- <div class="selection-copy"><small>HÀNH TRÌNH 01　/　HUYỀN THOẠI</small>
+ <div class="selection-copy"><small>CHƯƠNG 01　/　HÀNH TRÌNH TÌM VỀ NGUỒN CỘI</small>
  <h1>Huyền thoại<br><em>Rồng Tiên</em></h1>
- <p>Lần theo dấu chân Lạc Long Quân và Âu Cơ.<br>Khôi phục ba mảnh ký ức về nguồn cội.</p>
+ <p>Lần theo dấu chân Lạc Long Quân và Âu Cơ.<br>Đối chiếu lời kể dân gian với từng trang sử.</p>
  <span class="label">Chọn người du hành</span><div class="pick">${['male', 'female'].map((k, i) => `<button aria-pressed="${k === avatar}" data-cmd="${k}"><i class="face ${k}"></i>${i ? 'Nữ' : 'Nam'}<b>${k === avatar ? '✓' : ''}</b></button>`).join('')}</div>
  ${btn('begin', (save.state.avatar ? 'Tiếp tục hành trình' : 'Bước qua cánh cổng') + icon('arrow'), 'primary begin')}
  ${save.importable ? btn('import', 'Dùng nhân vật & vị trí khách', 'quiet') : ''}

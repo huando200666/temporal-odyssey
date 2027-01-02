@@ -1,14 +1,20 @@
+import { chapterStep, destination } from './study.js';
+import { notebook, lesson, source, card, report, filmNote, promptFilm, nextReview } from './notebook.js';
 import { world } from './world.js';
 import { controller, minimap } from './controls.js';
 import { progress, analytics } from './progress.js';
 import { movie } from './video.js';
 import { sound } from './audio.js';
-import { layout, selection, settings, cards, dialog, btn, icon } from './ui.js';
+import { layout, selection, settings, dialog, btn, icon } from './ui.js';
 export async function mount({ root, base, cfg: c, event: ev, signal, exit, legacy, next }) {
   const query = (s) => root.querySelector(s);
-  const [css, save] = await Promise.all([
+  const [css, save, bytes] = await Promise.all([
     fetch(new URL('style.css', base)).then((r) => r.text()),
     progress(c, signal),
+    fetch(new URL('sanctuary.glb', base), { signal }).then((r) => {
+      if (!r.ok) throw Error('Không tải được mô hình.');
+      return r.arrayBuffer();
+    }),
   ]);
   if (signal.aborted) return;
   root.innerHTML =
@@ -19,6 +25,25 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
   const state = save.state,
     metrics = analytics(c.id),
     audio = sound();
+  query('.canvas').addEventListener(
+    'webglcontextlost',
+    (e) => {
+      if (signal.aborted) return;
+      e.preventDefault();
+      checkpoint();
+      screen(
+        'lost',
+        dialog(
+          'Tạm mất kết nối đồ họa',
+          '<p>Hãy mở lại cảnh từ mốc đã lưu hoặc tiếp tục với video.</p>',
+          btn('restore', 'Mở lại cảnh', 'primary') +
+            btn('legacy', 'Học qua video') +
+            btn('exit', 'Về bản đồ'),
+        ),
+      );
+    },
+    { signal },
+  );
   const panel = query('.panel'),
     hud = query('.hud'),
     pin = query('.pin'),
@@ -27,7 +52,7 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     localStorage.getItem('temporal.graphics') ?? (matchMedia('(pointer:coarse)').matches ? 0 : 2),
   );
   if (![0, 1, 2].includes(quality)) quality = 1;
-  const map = world(query('.canvas'), c, quality),
+  const map = world(query('.canvas'), c, quality, bytes),
     radar = minimap(query('.radar canvas'), c);
   let hour = Number(localStorage.getItem('temporal.lighting'));
   if (![0, 1, 2].includes(hour)) hour = 0;
@@ -45,7 +70,14 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     flashTimer,
     videoClose;
   const touch = matchMedia('(pointer:coarse)').matches;
-  let predicted = false;
+  const notes = notebook(c, state, screen, query);
+  const step = () => chapterStep(c, state);
+  const syncLabel = save.device
+    ? 'Lưu trên máy · XP chương chưa đồng bộ'
+    : save.guest
+      ? 'Khách · Lưu trên máy'
+      : 'Tài khoản · Đồng bộ';
+  let lastMode;
   let avatar = state.avatar || 'male',
     target = c.npc,
     near = null,
@@ -77,6 +109,12 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     panel.hidden = !mode || name === 'intro';
     panel.dataset.mode = name;
     panel.innerHTML = html;
+    panel.scrollTop = 0;
+    if (name === 'select' && save.device)
+      query('.selection-copy').insertAdjacentHTML(
+        'beforeend',
+        '<div class="storage">Chương 01 lưu trên máy này. XP chương chưa đồng bộ với tài khoản.</div>',
+      );
     if (name === 'select' || name === 'pause') {
       query('.detail select').onchange = (e) => {
         quality = +e.target.value;
@@ -122,28 +160,34 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     return Math.hypot(o.at[0] - player.x, o.at[1] - player.z);
   }
   function updateHUD() {
-    const missing = c.items.filter((i) => !state.found.includes(i.id));
-    const available = [c.npc, ...(state.viewed ? c.items : [])].sort((a, b) => dist(a) - dist(b));
-    near = dist(available[0]) <= c.reach ? available[0] : null;
-    target = state.viewed && missing.length ? missing.sort((a, b) => dist(a) - dist(b))[0] : c.npc;
-    if (state.completed) target = c.npc;
-    if (near !== target && state.viewed && !state.completed) near = null;
-    const n = state.found.length;
-    query('aside strong').textContent =
-      state.task === 3 ? target.name + ' · ' + n + '/' + c.items.length : c.tasks[state.task];
+    const current = step();
+    target = destination(c, current.at);
+    near = dist(target) <= c.reach ? target : null;
+    query('aside strong').textContent = current.name;
     query('aside span').textContent = near
-      ? near.name + (touch ? '' : ' · Nhấn E')
-      : ctrl.guiding
-        ? 'Đang dẫn đường · ' + Math.ceil(dist(target)) + ' m'
-        : target.name + ' · ' + Math.ceil(dist(target)) + ' m';
+      ? (target.who || target.name) + (touch ? '' : ' · E')
+      : (ctrl.guiding ? 'Đang dẫn đường' : target.zone || target.name) +
+        ' · ' +
+        Math.ceil(dist(target)) +
+        ' m';
+    const index = c.plan.findIndex((x) => x.id === current.id);
+    const count = current.key ? current.keys.indexOf(current.key) / current.keys.length : 0;
     query('aside i').style.width =
-      (100 * (state.task + (state.task === 3 ? n / c.items.length : 0))) / (c.tasks.length - 1) + '%';
+      (state.completed
+        ? 100
+        : current.id === 'welcome'
+          ? 1
+          : (100 * ((index < 0 ? c.plan.length : index) + 1 + count)) / (c.plan.length + 2)) + '%';
+    query('.level-xp').textContent =
+      (save.device ? 'Máy · ' + state.earned : Number(window.xp || 0)) + ' XP';
     const label = near
-      ? near === c.npc
+      ? current.id === 'welcome'
         ? 'Trò chuyện'
-        : state.found.includes(near.id)
-          ? 'Đọc lại'
-          : 'Thu thập'
+        : current.id === 'film'
+          ? 'Xem phim'
+          : current.id === 'done'
+            ? 'Kết quả'
+            : 'Tương tác'
       : ctrl.guiding
         ? 'Dừng lại'
         : 'Dẫn đường';
@@ -157,7 +201,7 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     if (!pin.hidden) {
       pin.style.left = xy[0] + '%';
       pin.style.top = xy[1] + '%';
-      const text = target.name + ' · ' + Math.ceil(dist(target)) + ' m';
+      const text = (target.who || target.name) + ' · ' + Math.ceil(dist(target)) + ' m';
       if (pin.dataset.label !== text) {
         pin.dataset.label = text;
         pin.innerHTML = '<span>' + text + '</span><i></i>';
@@ -167,26 +211,109 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
   const back = () => btn('resume', 'Trở lại', 'primary');
   const replay = () => btn('watch', state.viewed ? 'Xem lại phim' : 'Tiếp tục xem');
   function talk() {
-    if (state.completed) return result();
-    if (state.task === 4) return quiz();
-    const message = !state.accepted
-      ? c.npc.line
-      : !state.viewed
-        ? 'Câu chuyện vẫn đang chờ con. Hãy xem tiếp từ đoạn đã lưu.'
-        : 'Tìm biểu tượng trăm trứng ở phía bắc, ghé biển phía đông và lên núi phía tây. Khi đủ ba mảnh, hãy quay lại đây.';
     screen(
       'talk',
       dialog(
         c.npc.name,
-        '<p>' + message + '</p>',
-        btn(
-          'watch',
-          !state.accepted ? 'Hãy kể cho tôi nghe' : state.viewed ? 'Xem lại phim' : 'Tiếp tục xem',
-          'primary',
-        ) +
-          btn('resume', !state.accepted ? 'Tôi muốn khám phá trước' : 'Trở lại làng') +
-          (!state.accepted && !predicted ? btn('predict', 'Đoán trước khi xem', 'quiet') : ''),
+        '<p>' + c.npc.line + '</p><p>Chọn cách bắt đầu. Sổ tay luôn có sẵn ở biểu tượng cuốn sách.</p>',
+        btn('beginStudy', 'Tôi muốn khám phá câu chuyện', 'primary') +
+          btn('readFirst', 'Tôi muốn tìm hiểu sử liệu trước') +
+          btn('resume', 'Trở về làng', 'quiet'),
         '<i class="portrait"></i>NGƯỜI DẪN ĐƯỜNG · HƯ CẤU',
+      ),
+    );
+  }
+  function present() {
+    const p = step();
+    if (p.id === 'welcome') return talk();
+    if (p.id === 'done') return result();
+    if (p.id === 'final') return quiz();
+    if (p.id === 'film') return briefing();
+    const place = destination(c, p.at);
+    const who = place.who || place.name;
+    const note =
+      p.id === 'family' ? card(c, 'KT01') + card(c, 'KT02') : p.id === 'comment' ? card(c, 'KT11') : '';
+    screen(
+      'lesson',
+      dialog(
+        p.name,
+        '<p>' + p.note + '</p>' + note,
+        btn('practice', 'Bắt đầu', 'primary') + btn('resume', 'Quay lại'),
+        who + ' · Lời dẫn hư cấu',
+      ),
+    );
+  }
+  function briefing() {
+    screen(
+      'brief',
+      dialog(
+        'Ký ức Rồng Tiên',
+        promptFilm(c),
+        btn('watch', state.watched ? 'Tiếp tục xem' : 'Phát phim', 'primary') + back(),
+        'PHIM GỐC · 03 PHÚT 09 GIÂY',
+      ),
+    );
+  }
+  function studyQuestion(day) {
+    const p = step();
+    if (day) {
+      const review = c.reviews.find((x) => x.day === day);
+      const key = nextReview(c, state, day);
+      if (!key || Date.now() < state.study.finishedAt + 86400000 * day) return notes.page(8);
+      return screen('practice', lesson(c, state, { ...review, name: 'Ôn tập ngày ' + day }, key));
+    }
+    if (!p.key) return present();
+    screen('practice', lesson(c, state, p));
+  }
+  async function choose(key, choice) {
+    const p = step(),
+      q = c.questions[key],
+      review = c.reviews.find((o) => o.keys.includes(key));
+    if (!q || (!review && key !== p.key)) return;
+    const n = state.found.length;
+    await save.send('study', { key, choice, pos: pos() });
+    const correct = q.correct === choice,
+      after = step(),
+      earned = state.found.length > n;
+    const repeat = !correct && p.id !== 'pre';
+    const move = after.at !== p.at;
+    if (earned) {
+      audio.fx('found');
+      flare();
+      metrics(p.id);
+    }
+    const next = review
+      ? 'review:' + review.day
+      : move
+        ? 'resume'
+        : p.id === after.id
+          ? 'practice'
+          : 'present';
+    const label = repeat
+      ? 'Thử lại'
+      : review
+        ? 'Tiếp tục ôn'
+        : move
+          ? 'Đến ' + (destination(c, after.at).zone || destination(c, after.at).name)
+          : 'Tiếp tục';
+    const msg = earned
+      ? 'Đã nhận mảnh ' + state.found.length + ' · ' + destination(c, p.id).name
+      : correct
+        ? 'Chính xác'
+        : 'Cùng đọc lại nguồn';
+    screen(
+      'feedback',
+      dialog(
+        msg,
+        '<p class="solution">' +
+          q.choices[q.correct] +
+          '</p>' +
+          (q.hint ? '<p>' + q.hint + '</p>' : '') +
+          card(c, q.source) +
+          (earned && p.id === 'eggs' ? card(c, 'KIN') : '') +
+          (earned ? '<small>Vật phẩm biểu tượng · Hư cấu gameplay</small>' : ''),
+        btn(next, label, 'primary') + (next === 'resume' ? '' : btn('resume', 'Về làng', 'quiet')),
+        correct ? '✓　Đã ghi nhận' : '◇　Đã lưu lựa chọn đầu tiên',
       ),
     );
   }
@@ -207,15 +334,15 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
           screen(
             'info',
             dialog(
-              'Ba mảnh ký ức',
-              '<p>Tìm bọc trăm trứng, bờ biển và núi rừng. Mỗi nơi lưu một phần câu chuyện. Đây là vật phẩm hư cấu trong trò chơi.</p>',
-              back(),
+              'Từ phim đến trang sách',
+              filmNote(c),
+              btn('resume', 'Tìm bọc trăm trứng', 'primary'),
               'ĐÃ XEM TRỌN PHIM',
             ),
           );
         } else {
           resume();
-          if (!state.viewed) notice('Đến gặp người giữ ký ức để xem tiếp.');
+          if (!state.viewed) notice('Tiếp tục phim từ sổ tay hoặc nhà lưu giữ sử liệu.');
         }
       },
       notice,
@@ -250,29 +377,30 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     );
   }
   function result() {
+    if (!state.completed) return resume();
     screen(
       'result',
       dialog(
-        c.title,
-        `<p>${ev[c.quiz.answers][c.quiz.correct].outcome}</p>
-  <div class="row"><b>Phim 100% · ${state.found.length}/${c.items.length} ký ức</b><b>Đúng sau ${state.attempts} lần</b></div>
-  <div class="row"><b>${state.earned ? 'Phần thưởng · +' + state.earned + ' XP' : 'Đã ghi nhận trước đó · +0 XP'}</b><b>Bộ sưu tập</b></div>${cards(c, state)}`,
-        btn('next', 'Sự tích bánh chưng bánh dày', 'primary') +
-          btn('resume', 'Khám phá tiếp') +
-          btn('exit', 'Bản đồ'),
-        '★　★　★　 ·　ĐÃ HOÀN THÀNH',
-      ),
-    );
-  }
-  function journal() {
-    screen(
-      'journal',
-      dialog(
-        'Nhật ký nhiệm vụ',
-        `<p>${c.tasks[state.task]} · Phim ${Math.floor((state.watched / c.video.duration) * 100)}%</p>
-    ${c.items.map((o) => (state.found.includes(o.id) ? `<details><summary>✓　${o.name}</summary><p>${o.text}</p></details>` : `<div class="row">◇　${o.zone} · Chưa thu thập</div>`)).join('')}
-    <p style="margin-top:16px;font-size:13px">Đây là truyền thuyết dân gian. Bối cảnh được tái dựng, người dẫn đường và các mảnh ký ức là hư cấu.</p>`,
-        back() + (state.accepted ? replay() : '') + (state.completed ? btn('result', 'Kết quả') : ''),
+        'Hành trình nguồn cội',
+        '<p>Đã mở 3 ký ức, 4 thẻ nhân vật và huy hiệu Nhà du hành nguồn cội.</p>' +
+          report(c, state) +
+          '<p>Phần thưởng chương · +' +
+          state.earned +
+          ' XP · ' +
+          syncLabel +
+          '</p>' +
+          '<details><summary>Vì sao lời hẹn có hai cách kể?</summary>' +
+          filmNote(c) +
+          '</details>' +
+          card(c, 'KT12'),
+        btn('bag', 'Bộ sưu tập') +
+          btn('page:8', 'Lịch ôn tập') +
+          btn('page:7', 'Xem câu sai') +
+          btn('watch', 'Xem lại phim') +
+          btn('next', 'Màn kế tiếp') +
+          btn('exit', 'Bản đồ', 'primary') +
+          btn('resume', 'Khám phá tiếp', 'quiet'),
+        '✓　HOÀN THÀNH · ĐIỂM HỌC TẬP / 100',
       ),
     );
   }
@@ -287,7 +415,7 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
    <label class="row">Âm thanh môi trường<input type="range" min="0" max="100" value="${audio.volume * 100}"></label>
    <div class="row">Nhạc nền${btn('music', document.querySelector('#music-toggle')?.getAttribute('aria-pressed') === 'true' ? 'Đang bật' : 'Đang tắt')}</div>`,
         back() + btn('legacy', 'Học qua video') + btn('exit', 'Về bản đồ'),
-        save.guest ? 'HỒ SƠ KHÁCH · LƯU TRÊN MÁY' : 'TÀI KHOẢN · ĐỒNG BỘ MÁY CHỦ',
+        syncLabel,
       ),
     );
     query('input').oninput = (e) => {
@@ -299,6 +427,8 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     if (busy || signal.aborted) return;
     busy = true;
     try {
+      if (cmd === 'restore') return location.reload();
+      if (mode === 'lost' && cmd === 'esc') return exit();
       if (cmd === 'esc') {
         if (mode === 'video') return videoClose?.();
         if (mode === 'select') return exit();
@@ -347,17 +477,22 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
         document.getElementById('music-toggle')?.click();
         return pause();
       }
-      if (cmd === 'journal') return journal();
+      if (cmd === 'journal') return notes.home();
       if (cmd === 'result') return result();
-      if (cmd === 'bag')
-        return screen(
-          'bag',
-          dialog(
-            'Túi vật phẩm',
-            `<p>Ký ức đã tìm thấy · ${state.found.length}/${c.items.length}</p>${cards(c, state)}`,
-            back() + btn('journal', 'Nhật ký'),
-          ),
-        );
+      if (cmd === 'bag') return notes.bag();
+      if (cmd.startsWith('page:')) return notes.page(+cmd.split(':')[1]);
+      if (cmd.startsWith('review:')) return studyQuestion(+cmd.split(':')[1]);
+      if (cmd === 'beginStudy' || cmd === 'readFirst') {
+        if (!state.accepted) await save.send('accept', { pos: pos() });
+        if (cmd === 'readFirst') return notes.page(4);
+        return present();
+      }
+      if (cmd === 'present') return present();
+      if (cmd === 'practice') return studyQuestion();
+      if (cmd.startsWith('pick:')) {
+        const [, key, choice] = cmd.split(':');
+        return await choose(key, +choice);
+      }
       if (cmd === 'camera') {
         player.distance = [4.2, 7.3, 5.65][look++ % 3];
         player.pitch = 0.31;
@@ -372,56 +507,9 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
           return;
         }
         player.action = 0.9;
-        if (near === c.npc) return talk();
-        const item = near;
-        if (!state.found.includes(item.id)) {
-          await save.send('collect', { item: item.id, pos: pos() });
-          flare();
-          audio.fx('found');
-          metrics(item.id);
-        }
-        return screen(
-          'item',
-          dialog(
-            item.name,
-            '<p>' + item.text + '</p>',
-            back() + btn('journal', 'Nhật ký'),
-            'KÝ ỨC HƯ CẤU · ' + state.found.length + '/' + c.items.length,
-          ),
-        );
+        return present();
       }
-      if (cmd === 'predict') {
-        screen(
-          'predict',
-          dialog(
-            'Trước khi xem',
-            '<p>' +
-              ev[c.quiz.field] +
-              '</p><div class="choices">' +
-              ev[c.quiz.answers]
-                .map((o, i) => btn('predict-' + i, o.text.replace(/^\S+\s+/, '').replaceAll('"', '')))
-                .join('') +
-              '</div>',
-            btn('resume', 'Về làng'),
-            'DỰ ĐOÁN TỰ NGUYỆN · KHÔNG TÍNH ĐIỂM',
-          ),
-        );
-        return;
-      }
-      if (cmd.startsWith('predict-')) {
-        predicted = true;
-        metrics(Number(cmd.slice(8)) === c.quiz.correct ? 'beforeCorrect' : 'beforeIncorrect');
-        talk();
-        notice('Hãy xem phim để kiểm tra dự đoán của bạn.');
-        return;
-      }
-      if (cmd === 'watch') {
-        if (!state.accepted) {
-          await save.send('accept', { pos: pos() });
-          metrics('accepted');
-        }
-        return watch();
-      }
+      if (cmd === 'watch' && (state.viewed || step().id === 'film')) return watch();
       if (cmd === 'quiz') return quiz();
       if (cmd.startsWith('answer-')) {
         await save.send('answer', { choice: Number(cmd.split('-')[1]), pos: pos() });
@@ -437,7 +525,7 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
           'retry',
           dialog(
             'Hãy nhớ lại lời hẹn',
-            '<p>Trong truyền thuyết, cha thuộc nòi Rồng, mẹ thuộc dòng Tiên. Hãy nhớ hai miền mỗi người đưa các con đến.</p>',
+            card(c, 'KT09') + card(c, 'KT08'),
             btn('quiz', 'Thử lại', 'primary') + replay() + btn('journal', 'Đọc ký ức'),
             'CHƯA ĐÚNG · THỬ LẠI MIỄN PHÍ',
           ),
@@ -459,6 +547,7 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
   );
   const resize = () => {
     map.resize(quality);
+    lastMode = null;
     prev = 0;
   };
   window.addEventListener('resize', resize, { signal });
@@ -492,7 +581,10 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     raf = requestAnimationFrame(loop);
     const delta = prev ? (now - prev) / 1000 : 0;
     prev = now;
-    if (document.hidden || mode === 'video' || mode === 'pause') return;
+    if (document.hidden || mode === 'lost' || mode === 'video' || mode === 'pause') return;
+    // Keep the GPU idle behind reading, feedback and assessment panels.
+    if (mode && !['select', 'intro', 'talk', 'import'].includes(mode) && lastMode === mode) return;
+    lastMode = mode;
     const dt = Math.min(0.12, delta);
     t += dt;
     if (mode === 'intro') {
@@ -500,7 +592,9 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
       if (!opening) {
         resume();
         notice(
-          touch ? 'Dùng cần trái để đi, vuốt để xoay' : 'Tìm người giữ ký ức · Nhấn E để dẫn đường',
+          touch
+            ? 'Kéo cần trái để đi · Vuốt để xoay · Chạm sách để xem hướng dẫn'
+            : 'WASD di chuyển · E dẫn đường · J sổ tay · Vòng vàng chỉ mục tiêu',
         );
       }
     }

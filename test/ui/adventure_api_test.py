@@ -32,6 +32,20 @@ class AdventureTest(unittest.TestCase):
         self.assertEqual(resp.status_code, status, resp.text)
         return resp.json()
 
+    def exercises(self, *stages):
+        c = LEVELS["laclong"]
+        locations = {item["id"]: item["at"] for item in [c["npc"], *c["items"], *c["places"].values()]}
+        for stage in c["plan"]:
+            if stage["id"] not in stages:
+                continue
+            for k in stage["keys"]:
+                q = c["questions"][k]
+                args = dict(key=k, pos=locations[stage["at"]])
+                if k == "a3":
+                    self.post("study", choice=0, **args)
+                    self.post("study", 409, key="a4", choice=0)
+                self.post("study", choice=q["correct"], **args)
+
     def test_lock(self):
         self.assertEqual(self.client.post("/api/adventure/laclong",json={"action":"load"}).status_code,401)
         self.post("answer", 409, choice=0)
@@ -42,6 +56,9 @@ class AdventureTest(unittest.TestCase):
         self.post("collect", 409, item="eggs", pos=[0,-12])
         self.post("accept", 409)
         self.post("accept",pos=[0,3])
+        self.post("play",409)
+        self.post("study",409,key="e1",choice=0)
+        self.exercises("pre","family")
         self.post("play")
         self.post("pulse",409,watched=189.219,ended=True)
         self.assertFalse(self.post("load")["state"]["viewed"])
@@ -50,6 +67,7 @@ class AdventureTest(unittest.TestCase):
         c=LEVELS["laclong"]
         self.post("start",avatar="female")
         self.post("accept",pos=[0,3])
+        self.exercises("pre","family")
         with patch("adventure.time") as clock:
             clock.time.return_value=1000
             self.post("play")
@@ -61,15 +79,21 @@ class AdventureTest(unittest.TestCase):
             self.assertTrue(self.post("pulse",watched=c["video"]["duration"],ended=True)["state"]["viewed"])
         self.post("answer",409,choice=0)
         self.post("collect",409,item="sea")
-        for obj in c["items"]:
-            for _ in range(2):
-                self.post("collect",item=obj["id"],pos=obj["at"])
-        self.assertFalse(self.post("answer",choice=1,pos=[1,2])["state"]["completed"])
+        self.exercises("eggs","forest","sea")
+        self.post("answer",409,choice=0,pos=[0,-19])
+        self.exercises("comment","order","evidence","bridge","post")
+        self.assertFalse(self.post("answer",choice=1,pos=[0,-19])["state"]["completed"])
         with ThreadPoolExecutor(max_workers=3) as pool:
-            replies=list(pool.map(lambda i:self.post("answer",choice=0,pos=[1,2]),range(3)))
+            replies=list(pool.map(lambda i:self.post("answer",choice=0,pos=[0,-19]),range(3)))
         self.assertEqual(sum(r["awarded"] for r in replies),c["xp"])
         saved=self.post("load")["state"]
-        self.assertEqual((saved["attempts"],len(saved["cards"]),len(saved["found"])),(2,3,3))
+        self.assertEqual((saved["attempts"],len(saved["cards"]),len(saved["found"])),(2,4,3))
+        self.assertEqual(saved["study"]["answers"]["a3"], dict(first=0,last=2,count=2))
+        self.post("study",409,key="r10",choice=0)
+        with patch("adventure.time") as clock:
+            clock.time.return_value=saved["study"]["finishedAt"]/1000 + 86401
+            self.post("study",key="r10",choice=0)
+            self.post("study",409,key="r30",choice=0)
         profile=self.client.get("/api/profile",headers=self.headers).json()
         self.assertEqual((profile["xp"],profile["free_left"],profile["played"]["myth"]),(145,5,1))
         self.assertTrue(profile["event_progress"]["laclong"]["completed"])

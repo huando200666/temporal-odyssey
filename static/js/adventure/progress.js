@@ -1,7 +1,15 @@
+import { prepareStudy, chapterStep, recordStudy } from './study.js';
 // The guest ledger lives in the existing profile, including the single reward marker.
 export async function progress(c, signal) {
   const guest = window.temporalGuest?.isActive(),
-    key = 'temporal.adv.' + c.id;
+    device =
+      !guest &&
+      window.TEMPORAL_STATIC_HOST &&
+      !window.TEMPORAL_API_BASE &&
+      !window.TEMPORAL_SHEETS_CHAPTER,
+    localMode = guest || device,
+    guestKey = 'temporal.adv.' + c.id,
+    key = device ? guestKey + '.user.' + encodeURIComponent(window.getCurrentUsername()) : guestKey;
   const local = () => JSON.parse(localStorage.getItem(key) || 'null');
   const initial = () => ({
     id: c.id,
@@ -19,13 +27,14 @@ export async function progress(c, signal) {
     earned: 0,
     cards: [],
   });
-  const state = (guest && local()) || initial();
-  const candidate = !guest && local();
+  const state = (localMode && local()) || initial();
+  prepareStudy(state);
+  const candidate = !guest && JSON.parse(localStorage.getItem(guestKey) || 'null');
   let pending = Promise.resolve();
   const profile = () => window.getUserProfile(window.getCurrentUsername());
   const token = sessionStorage.getItem('to_token') || localStorage.getItem('token');
   async function run(cmd) {
-    if (!guest) {
+    if (!localMode) {
       const payload = { ...cmd, sid: state.sid };
       let result;
       if (window.temporalGasAdventure) result = await window.temporalGasAdventure(c.id, payload);
@@ -63,7 +72,7 @@ export async function progress(c, signal) {
       }
       return;
     }
-    if (!window.temporalGuest.isActive()) throw Error('Hồ sơ đã thay đổi. Hãy tải lại.');
+    if (guest && !window.temporalGuest.isActive()) throw Error('Hồ sơ đã thay đổi. Hãy tải lại.');
     if (cmd.pos) state.pos = cmd.pos;
     switch (cmd.action) {
       case 'start':
@@ -74,8 +83,15 @@ export async function progress(c, signal) {
         state.accepted = true;
         state.task = Math.max(state.task, 2);
         break;
+      case 'study':
+        recordStudy(c, state, cmd, Date.now());
+        break;
+      case 'play':
+        if (!state.viewed && chapterStep(c, state).id !== 'film')
+          throw Error('Hãy hoàn thành gia phả trước.');
+        break;
       case 'pulse':
-        if (!state.accepted || state.viewed) break;
+        if (!state.accepted || state.viewed || chapterStep(c, state).id !== 'film') break;
         state.watched = Math.max(state.watched, cmd.watched);
         state.ranges = [[0, state.watched]];
         if (cmd.ended && state.watched >= c.video.duration - c.video.tolerance) {
@@ -83,30 +99,34 @@ export async function progress(c, signal) {
           state.task = 3;
         }
         break;
-      case 'collect':
-        if (!state.viewed || !c.items.some((i) => i.id === cmd.item))
-          throw Error('Hãy xem hết phim trước khi thu thập.');
-        if (!state.found.includes(cmd.item)) state.found.push(cmd.item);
-        if (state.found.length === c.items.length) state.task = Math.max(state.task, 4);
-        break;
       case 'answer':
-        if (state.completed || !state.viewed || state.found.length !== c.items.length) break;
+        if (
+          chapterStep(c, state).id !== 'final' ||
+          !state.viewed ||
+          state.found.length !== c.items.length ||
+          Math.hypot(state.pos[0] - c.places.temple.at[0], state.pos[1] - c.places.temple.at[1]) >
+            c.reach + 0.02
+        )
+          throw Error('Hãy hoàn thành các thử thách tại đền.');
         state.attempts++;
         if (cmd.choice === c.quiz.correct) {
-          const pr = profile();
+          const pr = device ? {} : profile();
           const prior =
+            state.legacy?.completed ||
             pr.event_progress?.[c.id]?.completed ||
-            pr.journal.some((j) => j.eventId === c.id && j.type === 'story' && j.xpDelta > 0);
+            pr.journal?.some((j) => j.eventId === c.id && j.type === 'story' && j.xpDelta > 0);
           const award = prior ? 0 : c.xp;
           // recordPlay persists separately in the old handler. Stage it here so log() saves all at once.
-          if (award) pr.played[c.category] = (pr.played[c.category] || 0) + 1;
-          window.awardXp(award, {
-            type: 'complete',
-            title: c.title,
-            details: 'Nhập vai · Khôi phục ký ức',
-            category: c.category,
-            eventId: c.id,
-          });
+          if (!device && award) pr.played[c.category] = (pr.played[c.category] || 0) + 1;
+          if (!device)
+            window.awardXp(award, {
+              type: 'complete',
+              title: c.title,
+              details: 'Nhập vai · Khôi phục ký ức',
+              category: c.category,
+              eventId: c.id,
+            });
+          state.study.finishedAt = Date.now();
           Object.assign(state, {
             completed: true,
             earned: award,
@@ -123,7 +143,13 @@ export async function progress(c, signal) {
     return job;
   }
   await send('load');
-  return { state, send, guest, importable: !state.avatar && candidate?.avatar ? candidate : null };
+  return {
+    state,
+    send,
+    guest,
+    device,
+    importable: !state.avatar && candidate?.avatar ? candidate : null,
+  };
 }
 // Only aggregate counters and the last game step are kept on this device.
 export function analytics(id) {

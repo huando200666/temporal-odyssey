@@ -34,10 +34,11 @@ class Adventure(Base):
 
 class Command(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    action: Literal["load", "start", "save", "accept", "play", "pulse", "collect", "answer"]
+    action: Literal["load", "start", "save", "accept", "play", "pulse", "collect", "study", "answer"]
     sid: str = Field(default="", max_length=60)
     avatar: Literal["male", "female"] | None = None
     pos: tuple[FiniteFloat, FiniteFloat] | None = None
+    key: str = Field(default="", max_length=30)
     item: str = Field(default="", max_length=30)
     choice: int | None = Field(default=None, ge=0, le=15)
     watched: FiniteFloat = Field(default=0, ge=0, le=86400)
@@ -55,8 +56,31 @@ def require(value, message="Chưa đủ điều kiện thực hiện nhiệm v�
         raise HTTPException(409, message)
 
 
+def prepare_study(s):
+    if "study" in s:
+        return
+    if s["completed"] or s["found"]:
+        s["legacy"] = {k: s[k] for k in ("completed", "found", "cards", "earned")}
+        s.update(completed=False, found=[], cards=[], earned=0, attempts=0)
+    s["study"] = dict(answers={}, finishedAt=0, version=2)
+
+
+def phase(c, s):
+    if s["completed"] or not s["accepted"]:
+        return "inactive", None, None
+    log = s["study"]["answers"]
+    for step in c["plan"]:
+        if step["kind"] == "movie" and not s["viewed"]:
+            return "film", None, step["at"]
+        for k in step["keys"]:
+            if k not in log or (step["id"] != "pre" and log[k]["last"] != c["questions"][k]["correct"]):
+                return step["id"], k, step["at"]
+    return "final", None, "temple"
+
+
 def transition(c, s, cmd, now):
     """Mutate progress and return True only on the first successful answer."""
+    prepare_study(s)
     action = cmd.action
     require(cmd.sid == s["sid"], "Phiên đã thay đổi. Vui lòng tải lại.")
     if cmd.pos is not None:
@@ -77,11 +101,12 @@ def transition(c, s, cmd, now):
         require(s["avatar"] and near(c["npc"]))
         s.update(accepted=True, task=max(2, s["task"]))
     elif action == "play":
-        require(s["accepted"])
+        require(s["viewed"] or phase(c,s)[0] == "film")
         s["_tick"] = now
     elif action == "pulse":
         require(s["accepted"] and "_tick" in s)
         if not s["viewed"]:
+            require(phase(c, s)[0] == "film")
             video = c["video"]
             elapsed = max(0, now - s["_tick"])
             s["_tick"] = now
@@ -92,20 +117,35 @@ def transition(c, s, cmd, now):
             s["ranges"] = [[0, s["watched"]]]
             if cmd.ended and s["watched"] >= video["duration"] - video["tolerance"]:
                 s.update(viewed=True, task=3)
+    elif action == "study":
+        stage, key, where = phase(c, s)
+        q = c["questions"].get(cmd.key)
+        require(q and cmd.choice is not None and cmd.choice < len(q["choices"]))
+        review = next((r for r in c["reviews"] if cmd.key in r["keys"]), None)
+        if review:
+            require(s["completed"] and now*1000 >= s["study"]["finishedAt"] + 86400000*review["day"])
+        else:
+            require(cmd.key == key)
+            target = next(o for o in [c["npc"], *c["items"], *c["places"].values()] if o["id"] == where)
+            require(near(target))
+        log = s["study"]["answers"]
+        entry = log.setdefault(cmd.key, {"first": cmd.choice, "count": 0})
+        entry["last"] = cmd.choice
+        entry["count"] += 1
+        if phase(c, s)[0] != stage and stage in {o["id"] for o in c["items"]} and stage not in s["found"]:
+            s["found"].append(stage)
+            if len(s["found"]) == len(c["items"]):
+                s["task"] = 4
     elif action == "collect":
-        item = next((i for i in c["items"] if i["id"] == cmd.item), None)
-        require(s["viewed"] and item and near(item))
-        if cmd.item not in s["found"]:
-            s["found"].append(cmd.item)
-        if len(s["found"]) == len(c["items"]):
-            s["task"] = max(4, s["task"])
+        require(cmd.item in s["found"])
     elif action == "answer":
         if s["completed"]:
             return False
-        require(s["viewed"] and len(s["found"]) == len(c["items"]) and near(c["npc"]))
+        require(phase(c,s)[0] == "final" and s["viewed"] and len(s["found"]) == len(c["items"]) and near(c["places"]["temple"]))
         require(cmd.choice is not None)
         s["attempts"] += 1
         if cmd.choice == c["quiz"]["correct"]:
+            s["study"]["finishedAt"] = int(now * 1000)
             s.update(completed=True, cards=[i["name"] for i in c["cards"]], task=5)
             return True
     return False
@@ -124,6 +164,7 @@ def command(stage: str, cmd: Command, db: Session = Depends(get_db),
                 row = Adventure(uid=user.id, stage=stage, data=json.dumps(fresh(c)))
                 db.add(row)
             s = json.loads(row.data)
+            prepare_study(s)
             awarded = 0
             if cmd.action != "load" and transition(c, s, cmd, time.time()):
                 # Flush the version check before touching the shared economy.
@@ -133,7 +174,7 @@ def command(stage: str, cmd: Command, db: Session = Depends(get_db),
                     (JournalEntry.entry_type == "complete") |
                     ((JournalEntry.entry_type == "story") & (JournalEntry.xp_delta > 0))
                 ).first()
-                if not prior:
+                if not prior and not s.get("legacy", {}).get("completed"):
                     awarded = max(0, min(c["xp"], 999999 - user.xp))
                     db.execute(update(User).where(User.id == user.id).values(xp=User.xp + awarded))
                     count = db.query(PlayedCount).filter_by(user_id=user.id, category=c["category"]).first()

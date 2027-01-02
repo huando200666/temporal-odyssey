@@ -1,3 +1,4 @@
+import { landmarks } from './landmarks.js';
 import { foliage } from './foliage.js';
 import { drum, shimmer } from './craft.js';
 import { lighting, film, noise } from './lighting.js';
@@ -7,7 +8,7 @@ import { actor, group, primitives, V } from './models.js';
 const { cos, sin, PI, abs, max, min, hypot } = Math,
   TAU = PI * 2;
 const clamp = (v, a = 0, b = 1) => min(b, max(a, v));
-export function world(canvas, cfg, quality) {
+export function world(canvas, cfg, quality, bytes) {
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: false,
@@ -541,6 +542,7 @@ export function world(canvas, cfg, quality) {
     });
     return m;
   });
+  const sites = landmarks(scene, cfg, kit, height, block, bytes, uniforms);
   const npc = actor(scene, 'keeper', kit),
     [nx, nz] = cfg.npc.at;
   npc.root.position.set(nx, height(nx, nz), nz);
@@ -662,6 +664,7 @@ export function world(canvas, cfg, quality) {
       -Math.atan((height(x + 0.25, z) - height(x - 0.25, z)) * 2),
       0,
     );
+    sites.update(t, dt, state, player, quality);
     npc.animate(t, dt, 0, talk);
     npc.root.rotation.y = Math.atan2(x - nx, z - nz);
     places.forEach((m, i) => {
@@ -749,6 +752,7 @@ export function world(canvas, cfg, quality) {
       if (o.isInstancedMesh) o.dispose();
     });
     all.forEach((m) => m.dispose());
+    sites.dispose();
     post.dispose();
     water.dispose();
     sun.shadow.dispose();

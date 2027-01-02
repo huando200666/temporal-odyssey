@@ -817,6 +817,9 @@ kbd {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .flare {
+    display: none;
+  }
   * {
     animation: none !important;
     transition: none !important;
@@ -981,5 +984,247 @@ kbd {
 @media (max-width: 360px) {
   .hours button span {
     display: none;
+  }
+}
+.panel:not([data-mode='select'], [data-mode='intro']) {
+  align-items: safe center;
+}
+.panel:not([data-mode='select']) article {
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #ad945e #082521;
+}
+.panel:is([data-mode='notes'], [data-mode='journal'], [data-mode='result'], [data-mode='practice'])
+  article {
+  width: min(695px, 100%);
+}
+.panel article small {
+  line-height: 1.6;
+}
+.tabs,
+.scores,
+.pair,
+.family > div,
+.tokens {
+  display: grid;
+  gap: 10px;
+  margin: 15px 0;
+  grid-template-columns: repeat(3, 1fr);
+}
+.pair,
+.family > div {
+  grid-template-columns: repeat(2, 1fr);
+}
+.tabs button {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  justify-content: start;
+  border-radius: 12px;
+  background: #092a29;
+  font-size: 14px;
+  padding: 10px 14px;
+  font-weight: 500;
+  min-height: 62px;
+}
+.tabs b,
+.level-xp,
+.rubric b,
+.leaf-card h3,
+.citation summary,
+.citation a,
+.solution,
+.point strong {
+  color: var(--gold);
+}
+.panel article h3 {
+  margin: 4px 0 6px;
+  font:
+    bold 21px/1.24 Georgia,
+    serif;
+}
+.tabs button:hover,
+.choices button:hover {
+  background: #185342;
+  border-color: #efc17b;
+}
+.sheets,
+.leaf-card,
+.search,
+.tokens {
+  margin-top: 14px;
+}
+.leaf-card,
+.point,
+.pair p,
+.family,
+.tokens span {
+  background: #021d2187;
+  border: 1px solid #b9dfbf3b;
+  border-radius: 13px;
+  padding: 13px 16px;
+}
+.leaf-card small {
+  color: #8cdabb;
+  font-size: 10px;
+}
+.leaf-card p,
+.citation p,
+.citation summary,
+.citation a,
+.storage,
+.tokens span {
+  font-size: 14px;
+}
+.citation p {
+  margin: 6px 0;
+}
+.citation {
+  border: 0;
+  padding: 9px 0 0;
+}
+.film-source .citation {
+  padding: 0 0 7px;
+}
+.film video {
+  max-height: calc(100dvh - 226px);
+  min-height: 112px;
+}
+.tokens {
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+}
+.tokens span {
+  color: #c9edd4;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 7px;
+}
+.point,
+.family {
+  text-align: center;
+}
+.point strong {
+  display: block;
+  font-size: 35px;
+  line-height: 1.2;
+}
+.point span {
+  font-size: 12px;
+}
+.rubric > div {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, 12%);
+  padding: 7px 0;
+  border-bottom: 1px solid #87bd9f33;
+  font-size: 14px;
+}
+.rubric {
+  margin: 10px 0 18px;
+}
+.family b {
+  display: block;
+  background: #235341;
+  border-radius: 10px;
+  padding: 8px;
+  color: #ffda95;
+}
+.family > div {
+  margin: 5px auto;
+}
+.search {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.search input {
+  min-width: 185px;
+  flex: 1;
+  padding: 10px 12px;
+  color: white;
+  font: inherit;
+}
+.search input::placeholder {
+  color: #acc9ba;
+}
+.ask {
+  font-weight: 600;
+  font-size: 17px;
+  margin: 15px 0 8px;
+}
+.order {
+  font-size: 14px;
+  color: #caecd6;
+}
+.storage {
+  font-size: 12px;
+  margin: 7px 0;
+}
+article li {
+  margin-bottom: 7px;
+}
+article ol {
+  padding-left: 24px;
+}
+@media (max-width: 600px) {
+  .tabs {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .tabs button {
+    font-size: 13px;
+    min-height: 48px;
+    padding: 7px;
+  }
+  .point {
+    padding: 8px 3px;
+  }
+  .point strong {
+    font-size: 27px;
+  }
+  .point span {
+    font-size: 10px;
+  }
+  .scores,
+  .pair {
+    gap: 5px;
+  }
+  .leaf-card,
+  .pair p {
+    padding: 11px;
+  }
+  .pair p {
+    font-size: 13px;
+  }
+  .panel {
+    padding: 11px;
+  }
+  .panel:not([data-mode='select']) article {
+    padding: 18px 16px;
+    max-height: calc(100dvh - 22px);
+  }
+  nav {
+    gap: 5px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .panel:not([data-mode='select']) article {
+    max-height: calc(100dvh - 22px);
+    padding: 14px 18px;
+  }
+  .film small {
+    display: none;
+  }
+  .film video {
+    max-height: calc(100dvh - 156px);
+  }
+  .film footer,
+  .film .citation {
+    margin: 0;
+  }
+  .film h2 {
+    font-size: 18px;
   }
 }

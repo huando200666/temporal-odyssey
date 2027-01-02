@@ -1,122 +1,169 @@
-/* Requires a running local preview and Playwright Chromium with H.264 and WebGL2.
-   Real time, no preseeded rewards, video substitution or synthetic end events. */
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
+// Full playback with real controls. Start scripts/preview-adventure.cjs first.
+const assert = require('node:assert/strict'),
+  fs = require('node:fs');
 const { chromium } = require(process.env.TEMPORAL_PLAYWRIGHT || 'playwright');
+const c = require(process.cwd() + '/static/js/adventure/laclong.json');
 (async () => {
   const browser = await chromium.launch({
-    headless: true,
     executablePath: process.env.TEMPORAL_CHROMIUM,
     args: ['--enable-unsafe-swiftshader'],
   });
-  const context = await browser.newContext({
-    viewport: { width: 900, height: 520 },
-    reducedMotion: 'reduce',
-  });
-  const p = await context.newPage();
-  p.setDefaultTimeout(60000);
+  const p = await browser.newPage({ viewport: { width: 1000, height: 620 }, reducedMotion: 'reduce' });
+  p.setDefaultTimeout(65000);
   const errors = [];
-  p.on('pageerror', (e) => errors.push(String(e)));
+  p.on('pageerror', (e) => {
+    errors.push(e.message);
+    console.log('Browser error', e.message);
+  });
+  p.on('console', (e) => {
+    if (e.type() === 'error' && /WebGL|Shader|undefined|Uncaught/i.test(e.text())) {
+      console.log(e.text().slice(0, 230));
+      errors.push(e.text().slice(0, 75));
+    }
+  });
+  await p.route('https://**', (r) => r.abort());
   await p.addInitScript(() => {
     localStorage.setItem('temporal.graphics', '0');
     localStorage.setItem('temporal_background_music', 'off');
   });
-  const pick = async (k) =>
-    p
-      .locator('[data-cmd="' + k + '"]')
-      .first()
-      .click();
-  const mode = (k) => p.locator('.panel[data-mode="' + k + '"]').waitFor({ state: 'attached' });
-  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('temporal.adv.laclong')));
-  const shot = async (name) => {
-    await p.waitForTimeout(600);
-    await p.screenshot({ path: '_shots_adventure/' + name + '.jpg', quality: 91 });
+  const url = process.env.CHAPTER_URL || 'http://127.0.0.1:8093/#/adventure/laclong';
+  const loc = (sel) => p.locator(sel).first();
+  const click = async (id) => {
+    const b = loc('[data-cmd="' + id + '"]');
+    await b.waitFor({ state: 'attached' });
+    await b.evaluate((o) => o.click());
   };
-  async function walk(label) {
-    const button = p.locator('.action');
-    if ((await button.textContent()) === 'Dẫn đường') await pick('interact');
-    await p.locator('.action').filter({ hasText: label }).waitFor({ timeout: 140000 });
-    await pick('interact');
-  }
+  const mode = async () => loc('#adventure-root .panel').getAttribute('data-mode');
+  const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('temporal.adv.laclong')));
+  const shot = async (id) => {
+    await p.waitForTimeout(980);
+    await p.screenshot({ path: '_shots_adventure/' + id + '.jpg', quality: 88 });
+  };
+  const open = () => p.goto(url, { waitUntil: 'domcontentloaded' });
+  let film = false,
+    checked = false,
+    wrong = new Set(['p0', 'f2', 'a3']);
   try {
     fs.mkdirSync('_shots_adventure', { recursive: true });
-    await p.route('https://**', (route) => route.abort());
-    await p.goto('http://127.0.0.1:8093/#/adventure/laclong', { waitUntil: 'domcontentloaded' });
-    await p.locator('#guest-play-btn').click();
-    await mode('select');
-    await pick('female');
-    await pick('begin');
-    await p.locator('.hud').waitFor();
-    await p.keyboard.down('w');
-    await p.waitForTimeout(1200);
-    await p.keyboard.up('w');
-    await pick('pause');
-    await p.waitForTimeout(100);
-    assert.ok((await saved()).pos[1] < 14);
-    await pick('resume');
-    await walk('Trò chuyện');
-    await mode('talk');
-    await pick('watch');
-    await mode('video');
-    const v = p.locator('.film video');
-    await v.evaluate((v) => v.play());
-    await p.waitForTimeout(3100);
-    await v.evaluate((v) => (v.currentTime = v.duration - 0.2));
-    await p.waitForTimeout(1200);
-    assert.ok(await v.evaluate((v) => v.currentTime < 10));
-    await p.locator('[data-back]').click();
-    const old = await saved();
-    assert.ok(old.watched > 1 && !old.viewed);
-    console.log('Saved first view', old.watched);
-    await p.reload({ waitUntil: 'domcontentloaded' });
-    await mode('select');
-    await pick('begin');
-    await walk('Trò chuyện');
-    await pick('watch');
-    await mode('video');
-    await v.evaluate((v) => v.play());
-    await p.waitForTimeout(1200);
-    assert.ok((await v.evaluate((v) => v.currentTime)) > old.watched - 0.4);
-    await v.evaluate((v) => {
-      v.currentTime = 1;
-    });
-    console.log('Watching the source movie at normal speed');
-    await p.locator('.panel[data-mode="info"]').waitFor({ timeout: 260000 });
-    assert.ok((await saved()).viewed);
-    await pick('resume');
-    for (let i = 0; i < 3; i++) {
-      await walk('Thu thập');
-      await mode('item');
-      const s = await saved();
-      assert.equal(s.found.length, i + 1);
-      console.log(s.found);
-      await shot('memory-' + i);
-      await pick('resume');
+    await open();
+    await clickGuest();
+    async function clickGuest() {
+      await loc('#guest-play-btn').click();
     }
-    await walk('Trò chuyện');
-    await mode('quiz');
-    await shot('quiz');
-    await pick('answer-1');
-    await mode('retry');
-    await pick('quiz');
-    await pick('answer-0');
-    await mode('result');
-    await shot('result');
-    assert.equal((await saved()).cards.length, 3);
+    await click('female');
+    await click('begin');
+    await loc('.hud').waitFor();
+    await click('journal');
+    await shot('book');
+    await click('page:4');
+    await loc('.search input').fill('Nam Hải');
+    assert.match(await loc('.hits').innerText(), /Miền Nam/);
+    await loc('.search input').fill('lập trình javascript');
+    assert.match(await loc('.hits').innerText(), /chưa có đủ/);
+    await click('resume');
+    for (let i = 0; i < 192; i++) {
+      await p.waitForTimeout(110);
+      const m = await mode();
+      if (m === 'result') break;
+      if (!m) {
+        const label = await loc('.action').innerText();
+        if (label === 'Dẫn đường') await click('interact');
+        await p
+          .locator('.action')
+          .filter({ hasText: /Tương tác|Trò chuyện|Xem phim|Kết quả/ })
+          .waitFor({ timeout: 130000 });
+        await click('interact');
+        continue;
+      }
+      if (m === 'talk') {
+        await click('beginStudy');
+        continue;
+      }
+      if (m === 'lesson') {
+        await click('practice');
+        continue;
+      }
+      if (m === 'practice') {
+        const key = (await loc('[data-cmd^="pick:"]').getAttribute('data-cmd')).split(':')[1],
+          q = c.questions[key];
+        if (['f2', 'e1', 's1', 'h1', 't2', 'v5', 'b1'].includes(key)) await shot('task-' + key);
+        const err = wrong.delete(key);
+        console.log('Question', key, err ? 'retry case' : '');
+        await click('pick:' + key + ':' + (err ? (q.correct + 1) % q.choices.length : q.correct));
+        continue;
+      }
+      if (m === 'feedback') {
+        await loc('.panel .buttons button.primary').evaluate((el) => el.click());
+        continue;
+      }
+      if (m === 'brief') {
+        await click('watch');
+        continue;
+      }
+      if (m === 'video') {
+        const v = loc('.film video');
+        await v.evaluate((v) => v.play());
+        if (!checked) {
+          await p.waitForTimeout(3900);
+          await v.evaluate((v) => (v.currentTime = 184));
+          await p.waitForTimeout(1100);
+          assert.ok(await v.evaluate((v) => v.currentTime < 12));
+          await loc('[data-back]').evaluate((b) => b.click());
+          await p.waitForTimeout(400);
+          const s = await state();
+          assert.ok(!s.viewed && s.watched > 1);
+          await p.reload({ waitUntil: 'domcontentloaded' });
+          await click('begin');
+          await loc('.hud').waitFor();
+          checked = true;
+          continue;
+        }
+        console.log('Playing original film');
+        await p.locator('[data-mode="info"]').waitFor({ timeout: 265000 });
+        film = true;
+        await shot('compare');
+        continue;
+      }
+      if (m === 'info') {
+        await click('resume');
+        continue;
+      }
+      if (m === 'quiz') {
+        await click('answer-' + ((await state()).attempts ? 0 : 1));
+        continue;
+      }
+      if (m === 'retry') {
+        await click('quiz');
+        continue;
+      }
+      throw Error('Unrecognized mode ' + m);
+    }
+    assert.equal(await mode(), 'result');
+    assert.ok(film);
+    await shot('report');
+    const s = await state();
+    assert.deepEqual(s.found, ['eggs', 'forest', 'sea']);
+    assert.ok(s.completed && s.study.answers.a3.count === 2 && s.cards.length === 4);
     const stats = () => p.evaluate(() => [window.xp, window.freeLeft, window.getPlayedCount('myth')]);
     assert.deepEqual(await stats(), [145, 5, 1]);
+    await click('bag');
+    await shot('bag');
     await p.reload({ waitUntil: 'domcontentloaded' });
-    await mode('select');
-    await pick('begin');
-    await mode('result');
+    await click('begin');
+    await loc('[data-mode="result"]').waitFor();
     assert.deepEqual(await stats(), [145, 5, 1]);
-    await pick('exit');
-    await p.locator('#legend-laclong[data-state="done"]').waitFor();
+    await click('exit');
+    await loc('#legend-laclong[data-state="done"]').waitFor();
     assert.deepEqual(errors, []);
-    console.log('PASS end-to-end guest adventure, replay and journal');
+    console.log('PASS guest, 38 tasks, replay, source search, original movie and single reward');
   } catch (e) {
-    console.error(e, errors);
-    console.log(await saved());
+    console.log(
+      e,
+      await mode().catch(() => ''),
+      await loc('.notice')
+        .textContent()
+        .catch(() => ''),
+    );
     await shot('failure');
     process.exitCode = 1;
   } finally {

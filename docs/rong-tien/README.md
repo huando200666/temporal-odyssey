@@ -1,5 +1,7 @@
 # Temporal Odyssey · Huyền thoại Rồng Tiên
 
+> Hướng dẫn cho bản thử nghiệm ban đầu. Xem [Chương 01 hiện tại, quy trình triển khai và báo cáo kiểm thử](../chuong-01/README.md) để dùng phiên bản học theo sử liệu.
+
 Bản thử nghiệm miễn phí cho màn Lạc Long Quân và Âu Cơ. Nhánh `feature/rong-tien-adventure` dựa trên `67b21f364bc3a9fb83760e067fb5fae629b7c1a5`. Đây là truyền thuyết dân gian. Nhà sàn, phục trang và phong cảnh là hình ảnh tái dựng cách điệu. Người giữ ký ức cùng các mảnh ký ức là chi tiết trò chơi hư cấu.
 
 [Xem nâng cấp ánh sáng, ảnh trước và sau cùng kết quả kiểm thử mới](../anh-sang/README.md)
