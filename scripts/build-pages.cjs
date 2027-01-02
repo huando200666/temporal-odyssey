@@ -39,7 +39,7 @@ if (process.argv.includes('--gas')) {
   }
   fs.mkdirSync(path.join(out,'data'),{recursive:true});
   fs.copyFileSync(path.join(root,'data/quiz_bank.json'),path.join(out,'data/quiz_bank.json'));
-  html=html.replace('<script defer src="./static/js/adventure-entry.js','<script defer src="./static-pages.js?v=ch01-2"></script>\n<script defer src="./static/js/adventure-entry.js');
+  html=html.replace('<script defer src="./static/js/adventure-entry.js','<script defer src="./static-pages.js?v=timeline-2"></script>\n<script defer src="./static/js/adventure-entry.js');
 }
 fs.writeFileSync(path.join(out,'index.html'),html);
 // The canonical entry point is the root index; avoid a second broken relative entry.

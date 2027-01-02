@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "units": "metres",
+  "up": "Y",
+  "forward": "+Z",
+  "license": "CC0-1.0 for original mesh, UV, rig and animations; UNETI logo is a third-party trademark, official source recorded in LICENSE.md.",
+  "models": [
+    {
+      "gender": "male",
+      "triangles": 9582,
+      "vertices": 7360,
+      "bones": 17,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "turn",
+        "interact",
+        "wave",
+        "talk"
+      ],
+      "bytes": 972764
+    },
+    {
+      "gender": "female",
+      "triangles": 10614,
+      "vertices": 8009,
+      "bones": 17,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "turn",
+        "interact",
+        "wave",
+        "talk"
+      ],
+      "bytes": 1023092
+    }
+  ]
+}

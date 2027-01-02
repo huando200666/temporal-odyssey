@@ -8,7 +8,7 @@ import { actor, group, primitives, V } from './models.js';
 const { cos, sin, PI, abs, max, min, hypot } = Math,
   TAU = PI * 2;
 const clamp = (v, a = 0, b = 1) => min(b, max(a, v));
-export function world(canvas, cfg, quality, bytes) {
+export function world(canvas, cfg, quality, bytes, travelers) {
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: false,
@@ -547,7 +547,10 @@ export function world(canvas, cfg, quality, bytes) {
     [nx, nz] = cfg.npc.at;
   npc.root.position.set(nx, height(nx, nz), nz);
   block(nx, nz, 0.43);
-  for (const kind of ['male', 'female']) heroes[kind] = actor(scene, kind, kit);
+  for (const kind of ['male', 'female']) {
+    heroes[kind] = travelers?.[kind] || actor(scene, kind, kit);
+    if(travelers?.[kind])scene.add(heroes[kind].root);
+  }
   // Ground occlusion, candle pools and the portal are baked into two
   // vertex channels. This gives mobile devices localized light without
   // evaluating dozens of point lights on every fragment.
@@ -656,8 +659,10 @@ export function world(canvas, cfg, quality, bytes) {
     Object.values(heroes).forEach((h) => (h.root.visible = h === hero));
     halo.visible = true;
     hero.root.position.set(x, y, z);
+    const turning = Math.abs(Math.sin(angle - hero.root.rotation.y)) > 0.08;
     hero.root.rotation.y = angle;
-    hero.animate(t, dt, speed, player.action > 0);
+    const pose = intro === 0 ? 'wave' : talk ? 'talk' : turning && speed < .15 ? 'turn' : null;
+    hero.animate(t, dt, speed, player.action > 0, pose);
     halo.position.set(x, y + 0.039, z);
     halo.rotation.set(
       -Math.PI / 2 + Math.atan((height(x, z + 0.25) - height(x, z - 0.25)) * 2),
@@ -745,6 +750,7 @@ export function world(canvas, cfg, quality, bytes) {
     return [(pt.x + 1) * 50, (1 - pt.y) * 50];
   }
   function dispose() {
+    Object.values(travelers||{}).forEach(t=>t.dispose());
     const all = new Set();
     scene.traverse((o) => {
       if (o.geometry) all.add(o.geometry);

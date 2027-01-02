@@ -1,0 +1,21 @@
+{
+  "devices": [
+    {
+      "browser": "Chromium headless",
+      "desktop": "1440×960;1280×800",
+      "tablet": "820×1180",
+      "phones": "844×390;390×844;320×740",
+      "checks": "12 distinct cards, page arrows and keyboard, grouped filters, culture, no fake progress, old routes, reload, 2 actual GLB renders, preference, 3D entry, WASD, disposal",
+      "errors": []
+    }
+  ],
+  "notes": [
+    "Headless Chromium allows software WebGL2, not a physical phone."
+  ],
+  "events": {
+    "seen": 44,
+    "total": 44,
+    "legacy": 61,
+    "myths": 33
+  }
+}

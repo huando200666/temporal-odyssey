@@ -1,0 +1,73 @@
+{
+  "models": [
+    {
+      "gender": "male",
+      "triangles": 9582,
+      "bones": 17,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "turn",
+        "interact",
+        "wave",
+        "talk"
+      ],
+      "loadMs": 35.799999952316284,
+      "bounds": {
+        "min": [
+          -0.4700000023841858,
+          0.004999997802078715,
+          -0.294457346200943
+        ],
+        "max": [
+          0.4700000023841858,
+          1.875000009536743,
+          0.28999999165534973
+        ]
+      }
+    },
+    {
+      "gender": "female",
+      "triangles": 10614,
+      "bones": 17,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "turn",
+        "interact",
+        "wave",
+        "talk"
+      ],
+      "loadMs": 22.700000047683716,
+      "bounds": {
+        "min": [
+          -0.4700000023841858,
+          0.004999997802078715,
+          -0.43912994861602783
+        ],
+        "max": [
+          0.4700000023841858,
+          1.875000009536743,
+          0.28999999165534973
+        ]
+      }
+    }
+  ],
+  "render": {
+    "environment": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "WebKit WebGL",
+    "adapter": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001636) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "meanFrameMs": 2.9038461538461537,
+    "frames": 26,
+    "viewport": "900×800",
+    "drawCalls": 1,
+    "triangles": 9582
+  },
+  "note": "Isolated avatar render; not a full-world FPS claim or a physical mobile test.",
+  "memoryAfterDispose": {
+    "geometries": 0,
+    "textures": 0
+  }
+}

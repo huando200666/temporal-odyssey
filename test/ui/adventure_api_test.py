@@ -12,6 +12,9 @@ os.environ.update(ENV="development", DATABASE_URL=f"sqlite:///{temp.name}/verify
                   ALLOWED_HOSTS="testserver", ENABLE_PUBLIC_DEMO_USER="false")
 from main import app
 from adventure import LEVELS
+import atexit
+from database import engine
+atexit.register(engine.dispose)
 
 
 class AdventureTest(unittest.TestCase):

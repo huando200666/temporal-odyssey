@@ -51,10 +51,10 @@ export function selection(c, save, avatar, level, hour) {
  <div class="selection-copy"><small>CHƯƠNG 01　/　HÀNH TRÌNH TÌM VỀ NGUỒN CỘI</small>
  <h1>Huyền thoại<br><em>Rồng Tiên</em></h1>
  <p>Lần theo dấu chân Lạc Long Quân và Âu Cơ.<br>Đối chiếu lời kể dân gian với từng trang sử.</p>
- <span class="label">Chọn người du hành</span><div class="pick">${['male', 'female'].map((k, i) => `<button aria-pressed="${k === avatar}" data-cmd="${k}"><i class="face ${k}"></i>${i ? 'Nữ' : 'Nam'}<b>${k === avatar ? '✓' : ''}</b></button>`).join('')}</div>
+ <span class="label">Người du hành hiện đại · đồng phục UNETI</span><div class="pick">${['male', 'female'].map((k, i) => `<button aria-pressed="${k === avatar}" data-cmd="${k}">${i ? 'Nữ' : 'Nam'}<b>${k === avatar ? '✓' : ''}</b></button>`).join('')}</div>
  ${btn('begin', (save.state.avatar ? 'Tiếp tục hành trình' : 'Bước qua cánh cổng') + icon('arrow'), 'primary begin')}
  ${save.importable ? btn('import', 'Dùng nhân vật & vị trí khách', 'quiet') : ''}
- </div><footer>${btn('exit', icon('exit') + ' Bản đồ', 'quiet')}<span>Truyền thuyết dân gian · Hình ảnh tái dựng</span></footer></div>`;
+ </div><footer>${btn('exit', icon('exit') + ' Chọn sự kiện', 'quiet')}<span>Truyền thuyết dân gian · Minh họa giáo dục</span></footer></div>`;
 }
 export function cards(c, state) {
   return (

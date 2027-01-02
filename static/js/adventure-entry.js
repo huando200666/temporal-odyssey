@@ -48,7 +48,7 @@
       probe.getExtension('WEBGL_lose_context')?.loseContext();
       bar.value = 2;
       const [engine, cfg] = await Promise.all([
-        import(new URL('engine.js', base)),
+        import(new URL('engine.js?v=timeline-2', base)),
         fetch(new URL(id + '.json', base)).then((r) => r.json()),
       ]);
       if (abort.signal.aborted) return;

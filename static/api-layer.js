@@ -647,6 +647,6 @@
   //  INIT — chạy checkAuth sau khi override
   // ══════════════════════════════════════
 
-  setTimeout(checkAuth, 250);
+  setTimeout(function () { window.checkAuth(); }, 250);
 
 })();

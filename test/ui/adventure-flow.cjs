@@ -153,7 +153,7 @@ const c = require(process.cwd() + '/static/js/adventure/laclong.json');
     await loc('[data-mode="result"]').waitFor();
     assert.deepEqual(await stats(), [145, 5, 1]);
     await click('exit');
-    await loc('#legend-laclong[data-state="done"]').waitFor();
+    await loc('#s-chapter.active .history-event[data-id="laclong"] .event-state.done').waitFor();
     assert.deepEqual(errors, []);
     console.log('PASS guest, 38 tasks, replay, source search, original movie and single reward');
   } catch (e) {
