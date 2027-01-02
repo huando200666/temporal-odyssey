@@ -672,6 +672,7 @@ let tlOrder=[], dragSrc=null;
 let storyStep=0;
 
 function go(screen, cat, _opts){
+  window.AdventureEntry?.close();
   if(window.JourneyMap && (screen!=='map' || (cat && cat!=='myth'))) window.JourneyMap.closeDetail();
   const el=document.getElementById('s-'+screen);
   document.querySelectorAll('.screen.active').forEach(s=>{
@@ -718,7 +719,9 @@ function _applyPathRoute(replace) {
   var seg0 = parts[0] || '';
   var seg1 = parts[1] || '';
   var opts = {skipRoute: true};
-  if(seg0 === 'event' && seg1) {
+  if(seg0 === 'adventure' && window.AdventureEntry?.supports(seg1)) {
+    window._pendingRoute = function(){ AdventureEntry.enter(seg1,true); };
+  } else if(seg0 === 'event' && seg1) {
     var eid = seg1;
     if(EVS[eid]) {
       // defer until auth is confirmed
@@ -846,6 +849,7 @@ function _installRouteAuthHooks() {
 window.addEventListener('popstate', function(e) {
   if(_routeHandling) return;
   _routeHandling = true;
+  window.AdventureEntry?.close();
   var st = e.state;
   var opts = {skipRoute: true};
   if(st && st.screen) {
@@ -1066,6 +1070,7 @@ function renderEvCard(eid,cat){
    OPEN EVENT
 ════════════════════════════════ */
 function openEv(eid, _opts){
+  window.AdventureEntry?.close();
   const e=EVS[eid]; if(!e) return;
   curEv=eid; curCat=e.cat; storyStep=0; quizPassed=false;
   if(!(_opts && _opts.skipRoute)) {
@@ -1102,6 +1107,7 @@ function openEv(eid, _opts){
         <h1 class="event-shell__title">${escapeHtml(e.title)}</h1>
         <div class="event-shell__subtitle">${escapeHtml(e.yr)}</div>
       </div>
+      ${window.AdventureEntry?.supports(eid) ? `<button class="explore-link" onclick="AdventureEntry.enter('${eid}')">Nhập vai khám phá · 3D</button>` : ''}
     </div>
     <div class="event-panel-grid">
       <div class="event-left">

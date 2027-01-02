@@ -29,6 +29,7 @@
 
   var _quizBankPromise = null;
   var _playedCache = {};
+  var latest = null;
 
   window.__appConfig = {
     demo_mode: true,
@@ -72,6 +73,7 @@
   }
 
   function clearAuth() {
+    latest = null;
     setAuth('', '');
     _playedCache = {};
   }
@@ -335,6 +337,11 @@
     if (!hasGas()) return;
 
     window.getCurrentUsername = getUsername;
+    var originalProfile = window.getUserProfile;
+    window.getUserProfile = function () { return latest || originalProfile(); };
+    window.temporalGasAdventure = function (stage, command) {
+      return callGas('adventure', {stage:stage,command:command});
+    };
 
     window.handleLogin = async function () {
       var u = document.getElementById('login-user');
@@ -418,6 +425,7 @@
       if (token && username) {
         try {
           var profile = await callGas('profile', {});
+          latest = profile;
           _playedCache = profile.played || {};
           window.xp = profile.xp;
           window.freeLeft = profile.free_left;

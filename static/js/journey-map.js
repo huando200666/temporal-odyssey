@@ -152,7 +152,12 @@
     document.getElementById('legend-detail-title').textContent = ev.title;
     document.getElementById('legend-detail-year').textContent = ev.yr;
     document.getElementById('legend-detail-story').textContent = ev.story || '';
-    document.getElementById('legend-start').textContent = state === 'done' ? 'Chơi lại câu chuyện' : 'Bắt đầu câu chuyện';
+    const explore = document.getElementById('legend-explore');
+    explore.hidden = !window.AdventureEntry?.supports(eid);
+    explore.onclick = () => { closeDetail(); AdventureEntry.enter(eid); };
+    document.getElementById('legend-start').textContent = !explore.hidden ?
+      (state === 'done' ? 'Chơi lại · Học qua video' : 'Học qua video') :
+      (state === 'done' ? 'Chơi lại câu chuyện' : 'Bắt đầu câu chuyện');
     document.getElementById('legend-detail-note').textContent = freeLeft === 99 ? 'Lượt chơi không giới hạn' : 'Lượt chơi hiện có: ' + getDisplayFreeLeft(freeLeft);
     focusEvent(eid, true);
     if (!dialog.open) dialog.showModal();
