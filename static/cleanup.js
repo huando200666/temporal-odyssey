@@ -424,6 +424,10 @@
     var chatbotModal = document.getElementById('chatbot-modal');
     var isCompact = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
     if (chatbotButton) {
+      if(document.body.classList.contains('history-open')) {
+        chatbotButton.style.setProperty('display','none','important');
+        return;
+      }
       chatbotButton.style.setProperty('display', 'flex', 'important');
       chatbotButton.style.setProperty('visibility', 'visible', 'important');
       chatbotButton.style.setProperty('opacity', '1', 'important');

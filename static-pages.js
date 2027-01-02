@@ -283,6 +283,21 @@
 
       var method = ((init && init.method) || 'GET').toUpperCase();
 
+      // Persist the chosen avatar using the existing journal endpoint.
+      // Never call XP or play-count handlers for a cosmetic preference.
+      if (apiPath === '/api/journal' && method === 'POST' && hasGas()) {
+        var journalBody = {};
+        try { journalBody = JSON.parse((init && init.body) || '{}'); } catch (_) {}
+        return callGas('journal_add', journalBody)
+          .then(function (data) {
+            if (latest && journalBody.entry_type === 'avatar') {
+              try { latest.traveler = JSON.parse(journalBody.details); } catch (_) {}
+            }
+            return jsonResponse(data || {ok:true}, 200);
+          })
+          .catch(function (err) { return jsonResponse({detail:err.message},err.status || 503); });
+      }
+
       if (apiPath === '/api/config') {
         return Promise.resolve(jsonResponse(window.__appConfig, 200));
       }

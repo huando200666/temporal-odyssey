@@ -18,7 +18,7 @@
   -webkit-overflow-scrolling: touch;
   background:
     linear-gradient(180deg, rgba(250, 241, 219, 0.14) 0%, rgba(250, 241, 219, 0.04) 55%, rgba(24, 52, 34, 0.18) 100%),
-    url('/static/assets/images/backgrounds/auth-desktop.webp') center center / cover no-repeat !important;
+    url('../assets/images/backgrounds/auth-desktop.webp') center center / cover no-repeat !important;
   background-color: #f4ebd2 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -629,7 +629,7 @@
     padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)) !important;
     background:
       linear-gradient(180deg, rgba(250, 241, 219, 0.12) 0%, rgba(250, 241, 219, 0.04) 40%, rgba(30, 56, 30, 0.16) 100%),
-      url('/static/assets/images/backgrounds/auth-mobile.webp') center top / cover no-repeat !important;
+      url('../assets/images/backgrounds/auth-mobile.webp') center top / cover no-repeat !important;
     background-color: #f4ebd2 !important;
   }
 

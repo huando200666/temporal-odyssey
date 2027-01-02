@@ -1,15 +1,16 @@
 import { chapterStep, destination } from './study.js';
 import { notebook, lesson, source, card, report, filmNote, promptFilm, nextReview } from './notebook.js';
-import { world } from './world.js';
+import { world } from './world.js?v=timeline-2';
 import { controller, minimap } from './controls.js';
 import { progress, analytics } from './progress.js';
 import { movie } from './video.js';
 import { sound } from './audio.js';
-import { layout, selection, settings, dialog, btn, icon } from './ui.js';
+import { layout, selection, settings, dialog, btn, icon } from './ui.js?v=timeline-2';
+import { loadTraveler } from './travelers.js';
 export async function mount({ root, base, cfg: c, event: ev, signal, exit, legacy, next }) {
   const query = (s) => root.querySelector(s);
   const [css, save, bytes] = await Promise.all([
-    fetch(new URL('style.css', base)).then((r) => r.text()),
+    fetch(new URL('style.css?v=timeline-2', base)).then((r) => r.text()),
     progress(c, signal),
     fetch(new URL('sanctuary.glb', base), { signal }).then((r) => {
       if (!r.ok) throw Error('Không tải được mô hình.');
@@ -52,7 +53,14 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
     localStorage.getItem('temporal.graphics') ?? (matchMedia('(pointer:coarse)').matches ? 0 : 2),
   );
   if (![0, 1, 2].includes(quality)) quality = 1;
-  const map = world(query('.canvas'), c, quality, bytes),
+  const loaded = await Promise.allSettled(['male','female'].map(gender=>loadTraveler(gender,signal)));
+  if(loaded.some(r=>r.status==='rejected')){
+    loaded.forEach(r=>{if(r.status==='fulfilled')r.value.dispose();});
+    throw loaded.find(r=>r.status==='rejected').reason;
+  }
+  const travelers = {male:loaded[0].value,female:loaded[1].value};
+  if(signal.aborted){Object.values(travelers).forEach(t=>t.dispose());return;}
+  const map = world(query('.canvas'), c, quality, bytes, travelers),
     radar = minimap(query('.radar canvas'), c);
   let hour = Number(localStorage.getItem('temporal.lighting'));
   if (![0, 1, 2].includes(hour)) hour = 0;
@@ -78,7 +86,7 @@ export async function mount({ root, base, cfg: c, event: ev, signal, exit, legac
       ? 'Khách · Lưu trên máy'
       : 'Tài khoản · Đồng bộ';
   let lastMode;
-  let avatar = state.avatar || 'male',
+  let avatar = state.avatar || window.TemporalAvatar?.read()?.gender || 'male',
     target = c.npc,
     near = null,
     look = 0;

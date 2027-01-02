@@ -672,6 +672,7 @@ let tlOrder=[], dragSrc=null;
 let storyStep=0;
 
 function go(screen, cat, _opts){
+  if(window.HistoryTimeline?.route(screen,cat,_opts))return;
   window.AdventureEntry?.close();
   if(window.JourneyMap && (screen!=='map' || (cat && cat!=='myth'))) window.JourneyMap.closeDetail();
   const el=document.getElementById('s-'+screen);
@@ -719,7 +720,12 @@ function _applyPathRoute(replace) {
   var seg0 = parts[0] || '';
   var seg1 = parts[1] || '';
   var opts = {skipRoute: true};
-  if(seg0 === 'adventure' && window.AdventureEntry?.supports(seg1)) {
+  if(['timeline','chapter','culture'].includes(seg0)) {
+    window._pendingRoute = function(){
+      if(seg0==='timeline')HistoryTimeline.timeline({skipRoute:true});
+      else HistoryTimeline.period(seg0==='culture'?'culture':seg1,{skipRoute:true});
+    };
+  } else if(seg0 === 'adventure' && window.AdventureEntry?.supports(seg1)) {
     window._pendingRoute = function(){ AdventureEntry.enter(seg1,true); };
   } else if(seg0 === 'event' && seg1) {
     var eid = seg1;
@@ -3603,8 +3609,8 @@ function redeemXP(cost){
    UPDATE PAYWALL XP DISPLAY
 ════════════════════════════════ */
 const _goPW=go;
-go=function(screen,cat){
-  _goPW(screen,cat);
+go=function(screen,cat,opts){
+  _goPW(screen,cat,opts);
   if(screen==='pay'){
     const d=document.getElementById('pw-xp-display');
     if(d) d.textContent=xp;
