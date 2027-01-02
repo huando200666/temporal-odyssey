@@ -117,10 +117,10 @@ html body #s-chapter.history-screen.active {
   left: 3px;
   top: 3px;
   border-radius: 50%;
-  background: #e6c67b url('../assets/images/journey/male.webp') center 14%/210% auto no-repeat;
+  background: #e6c67b url('../assets/images/journey/male.webp?v=3.1') center 19%/198% auto no-repeat;
 }
 #s-chapter.lm-female .history-avatar:before {
-  background-image: url('../assets/images/journey/female.webp');
+  background-image: url('../assets/images/journey/female.webp?v=3.1');
 }
 #s-chapter .lm-settings {
   position: absolute;
@@ -579,16 +579,16 @@ html body #s-chapter.history-screen.active {
   transform-origin: 50% 97%;
   width: calc(var(--orb) * 1.63);
   aspect-ratio: 1;
-  filter: drop-shadow(0 1px 1px #342614b3) drop-shadow(0 0 5px #fffcc88c);
+  filter: drop-shadow(0 1.5px 1px #35210eb5) drop-shadow(0 0 4px #ffedbc91);
 }
 .lm-actor:before {
   content: '';
   position: absolute;
-  left: 26%;
+  left: 28%;
   right: 26%;
-  bottom: -3%;
-  height: 12%;
-  background: radial-gradient(ellipse, #432e10aa, #51301200 70%);
+  bottom: -2%;
+  height: 11%;
+  background: radial-gradient(ellipse, #301d0cd6 5%, #52321265 43%, #51301200 71%);
 }
 .lm-actor canvas,
 .lm-actor img {

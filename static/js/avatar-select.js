@@ -1,6 +1,6 @@
 /* Preference storage is isolated by account; no profile or XP fields rewritten. */
 (() => {
-  const base=new URL('./adventure/travelers.js',document.currentScript.src);
+  const base=new URL('./living-traveler.js?v=3.1',document.currentScript.src);
   const d=document.createElement('dialog');d.className='traveler-dialog';d.id='traveler-dialog';d.dataset.keepArt='true';document.body.append(d);
   let controller,choice;
   const key=()=> 'temporal.traveler.v1.'+(window.temporalGuest?.isActive()?'guest':encodeURIComponent(getCurrentUsername()||'visitor'));
@@ -21,7 +21,15 @@
     d.querySelector('.traveler-preview').innerHTML='<canvas aria-label="Nhân vật 3D, kéo để xoay"></canvas>';
     d.querySelector('.traveler-load').textContent='Đang tải nhân vật 3D…';
     try{const module=await import(base);const actor=await module.preview(d.querySelector('canvas'),choice,signal);if(!signal.aborted)d.querySelector('.traveler-load').textContent='Kéo để xoay · '+actor.stats.triangles.toLocaleString('vi')+' tam giác · 17 xương';}
-    catch(e){if(!signal.aborted)d.querySelector('.traveler-load').textContent='Không mở được WebGL2. Em vẫn có thể lưu lựa chọn và học qua video.';}
+    catch(e){
+      if(signal.aborted)return;
+      const portrait=new Image();
+      portrait.src=new URL('../assets/images/journey/'+choice+'.webp?v=3.1',base);
+      portrait.alt=choice==='female'?'Nữ sinh UNETI':'Nam sinh UNETI';
+      portrait.style.cssText='width:100%;height:100%;object-fit:contain';
+      d.querySelector('.traveler-preview').replaceChildren(portrait);
+      d.querySelector('.traveler-load').textContent='Bản xem trước tĩnh · Máy chưa mở được WebGL2.';
+    }
   }
   function open(){
     const p=read();choice=p?.gender||'male';
